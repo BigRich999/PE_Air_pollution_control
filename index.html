@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>대기관리기술사 기출 아카이브 & 옵시디언 자동연동 워크스페이스</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#1B365D',
+            slateDark: '#334155',
+            accentBlue: '#0284C7',
+            hotAmber: '#D97706',
+            bgLight: '#F8FAFC',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #1E293B;
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+    }
+
+    /* 마크다운 렌더링 스타일 */
+    .md-content h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #1B365D;
+      border-bottom: 2px solid rgba(27, 54, 93, 0.15);
+      padding-bottom: 0.25rem;
+      margin-top: 1.35rem;
+      margin-bottom: 0.65rem;
+    }
+    .md-content h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 0.9rem;
+      margin-bottom: 0.4rem;
+    }
+    .md-content p {
+      font-size: 0.88rem;
+      line-height: 1.7;
+      margin-bottom: 0.55rem;
+      color: #334155;
+    }
+    .md-content ul {
+      list-style-type: disc;
+      padding-left: 1.3rem;
+      margin-bottom: 0.7rem;
+      font-size: 0.88rem;
+      line-height: 1.68;
+      color: #334155;
+    }
+    .md-content ol {
+      list-style-type: decimal;
+      padding-left: 1.3rem;
+      margin-bottom: 0.7rem;
+      font-size: 0.88rem;
+      line-height: 1.68;
+      color: #334155;
+    }
+    .md-content li {
+      margin-bottom: 0.25rem;
+    }
+    .md-content strong {
+      color: #0F172A;
+      font-weight: 700;
+    }
+    .md-content code {
+      background-color: #F1F5F9;
+      color: #1B365D;
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.25rem;
+      font-size: 0.82rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .md-content blockquote {
+      border-left: 4px solid #0284C7;
+      background-color: #F0F9FF;
+      padding: 0.65rem 0.9rem;
+      border-radius: 0.375rem;
+      margin: 0.75rem 0;
+      font-size: 0.85rem;
+      color: #0C4A6E;
+    }
+    .md-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.85rem 0;
+      font-size: 0.82rem;
+      background-color: #FFFFFF;
+    }
+    .md-content th {
+      background-color: #1B365D;
+      color: #FFFFFF;
+      font-weight: 600;
+      text-align: left;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid #CBD5E1;
+    }
+    .md-content td {
+      padding: 0.45rem 0.65rem;
+      border: 1px solid #CBD5E1;
+      vertical-align: top;
+      line-height: 1.55;
+    }
+    .md-content tr:nth-child(even) td {
+      background-color: #F8FAFC;
+    }
+
+    /* 기술사 격자 답안지 모드 */
+    .exam-sheet-mode {
+      background-color: #FFFFFF !important;
+      border: 2px solid #1B365D !important;
+      background-image:
+        linear-gradient(to right, rgba(27, 54, 93, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(27, 54, 93, 0.16) 1px, transparent 1px);
+      background-size: 26px 32px;
+      padding: 1.75rem 2rem 2rem 3.8rem !important;
+      position: relative;
+      line-height: 32px !important;
+    }
+    .exam-sheet-mode::before {
+      content: '번호';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3rem;
+      height: 100%;
+      border-right: 2px solid rgba(27, 54, 93, 0.35);
+      background-color: rgba(248, 250, 252, 0.9);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #64748B;
+      text-align: center;
+      padding-top: 10px;
+    }
+    .exam-sheet-mode p, .exam-sheet-mode li {
+      line-height: 32px !important;
+    }
+    .exam-sheet-mode h3 {
+      line-height: 32px !important;
+      margin-top: 16px !important;
+      margin-bottom: 0 !important;
+    }
+
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    /* A4 인쇄 / PDF 저장 전용 */
+    @media print {
+      body { background-color: #FFFFFF !important; }
+      header, aside, .no-print { display: none !important; }
+      main { display: block !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+      #workspace-panel { width: 100% !important; box-shadow: none !important; border: none !important; padding: 0 !important; }
+      .print-break-avoid { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-navy text-white shadow-md sticky top-0 z-40 no-print">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- 브랜드 영역 -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-accentBlue flex items-center justify-center font-bold text-base shadow-inner shrink-0">
+          PE
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight">대기관리기술사 기출 아카이브</h1>
+            <span id="sync-status-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-700 text-slate-200 border border-slate-600">
+              로컬 데이터 준비됨
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-300 hidden sm:block">옵시디언(Obsidian) ↔ GitHub 실시간 자동연동 워크스페이스</p>
+        </div>
+      </div>
+
+      <!-- 상단 액션 버튼 그룹 -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button onclick="openSyncModal()" class="px-2.5 py-1.5 rounded-lg bg-accentBlue hover:bg-sky-600 text-white text-xs font-semibold transition flex items-center gap-1 shadow-sm">
+          <span>🔗</span><span>옵시디언·GitHub 연동</span>
+        </button>
+
+        <button onclick="document.getElementById('input-vault-folder').click()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium transition border border-slate-600 flex items-center gap-1" title="PC의 옵시디언 볼트 폴더 전체(.md) 불러오기">
+          <span>📂</span><span class="hidden md:inline">옵시디언 폴더 불러오기</span><span class="md:hidden">폴더</span>
+        </button>
+        <input type="file" id="input-vault-folder" webkitdirectory multiple accept=".md" class="hidden" onchange="handleLocalFilesImport(event)" />
+
+        <button onclick="document.getElementById('input-md-files').click()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium transition border border-slate-600 flex items-center gap-1" title="개별 .md 파일 선택 불러오기">
+          <span>📄</span><span class="hidden xl:inline">.md 파일</span>
+        </button>
+        <input type="file" id="input-md-files" multiple accept=".md" class="hidden" onchange="handleLocalFilesImport(event)" />
+
+        <button onclick="exportJsonBackup()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium transition border border-slate-600 flex items-center gap-1" title="전체 데이터 JSON 백업">
+          <span>💾</span><span class="hidden lg:inline">JSON 백업</span>
+        </button>
+
+        <button onclick="document.getElementById('input-json-restore').click()" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium transition border border-slate-600 flex items-center gap-1" title="JSON 백업 파일 복원">
+          <span>📥</span><span class="hidden lg:inline">JSON 복원</span>
+        </button>
+        <input type="file" id="input-json-restore" accept=".json" class="hidden" onchange="importJsonBackup(event)" />
+
+        <button onclick="openGuideModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition flex items-center gap-1">
+          <span>📖</span><span class="hidden sm:inline">자동연동 가이드</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 2단 워크스페이스 -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 flex flex-col lg:flex-row gap-4 items-start">
+
+    <!-- 좌측 사이드바: 검색, 필터, 중분류 리스트 -->
+    <aside class="w-full lg:w-80 xl:w-96 bg-white rounded-xl shadow-sm border border-slate-200 flex flex-col shrink-0 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] no-print">
+      <!-- KPI 미니 요약 -->
+      <div class="p-3.5 border-b border-slate-100 bg-slate-50/70 rounded-t-xl">
+        <div class="flex items-center justify-between text-xs mb-2">
+          <span class="font-bold text-navy">📚 중분류 아카이브 (<span id="sidebar-count">0</span>개)</span>
+          <span class="text-slate-500">총 <strong id="sidebar-q-count" class="text-accentBlue">0</strong>문항</span>
+        </div>
+        <!-- 검색창 -->
+        <div class="relative mb-2">
+          <input type="text" id="search-input" oninput="renderSidebar()" placeholder="중분류, 기출문제, 회차(138) 검색..." class="w-full rounded-lg border border-slate-300 pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-accentBlue" />
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+        <!-- 필터 및 정렬 -->
+        <div class="grid grid-cols-2 gap-1.5 mb-2">
+          <select id="filter-category" onchange="renderSidebar()" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-slate-700 bg-white focus:outline-none focus:ring-1 focus:ring-accentBlue">
+            <option value="ALL">전체 대분류</option>
+          </select>
+          <select id="filter-status" onchange="renderSidebar()" class="rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-slate-700 bg-white focus:outline-none focus:ring-1 focus:ring-accentBlue">
+            <option value="ALL">전체 학습상태</option>
+            <option value="미작성">미작성</option>
+            <option value="기출정리">기출정리</option>
+            <option value="답안초안">답안초안</option>
+            <option value="수기연습">수기연습</option>
+            <option value="암기완료">암기완료</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between gap-1.5">
+          <select id="sort-by" onchange="renderSidebar()" class="flex-1 rounded-lg border border-slate-300 px-2 py-1.5 text-xs text-slate-700 bg-white focus:outline-none focus:ring-1 focus:ring-accentBlue">
+            <option value="freq-desc">정렬: 출제횟수 높은순</option>
+            <option value="recent-desc">정렬: 최근출제순</option>
+            <option value="title-asc">정렬: 가나다순</option>
+          </select>
+          <button onclick="openNewTopicModal()" class="px-2.5 py-1.5 rounded-lg bg-navy hover:bg-slate-800 text-white text-xs font-semibold transition shrink-0">
+            + 새 중분류
+          </button>
+        </div>
+      </div>
+
+      <!-- 중분류 리스트 -->
+      <div id="topic-list" class="flex-1 overflow-y-auto p-2 space-y-1.5 max-h-[40vh] lg:max-h-none">
+        <!-- JS 동적 렌더링 -->
+      </div>
+    </aside>
+
+    <!-- 우측 워크스페이스 -->
+    <section id="workspace-panel" class="flex-1 w-full bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-6">
+      <!-- 상단 메타데이터 및 액션 바 -->
+      <div class="border-b-2 border-navy pb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="ws-category" class="text-xs font-bold px-2.5 py-1 rounded-md bg-navy/10 text-navy">대분류</span>
+            <span id="ws-standard" class="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">출제기준</span>
+            <span id="ws-freq-badge" class="text-xs font-bold px-2.5 py-1 rounded-md bg-amber-100 text-hotAmber">🔥 0회 출제</span>
+          </div>
+          <!-- 옵시디언 내보내기 & 인쇄 버튼 -->
+          <div class="flex flex-wrap items-center gap-1.5 no-print">
+            <button onclick="downloadCurrentMarkdown()" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition flex items-center gap-1">
+              <span>⬇</span><span>옵시디언 .md 다운로드</span>
+            </button>
+            <button onclick="copyCurrentMarkdown()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-semibold transition flex items-center gap-1">
+              <span>📋</span><span>마크다운 복사</span>
+            </button>
+            <button onclick="window.print()" class="px-2.5 py-1.5 rounded-lg bg-accentBlue hover:bg-sky-700 text-white text-xs font-semibold transition flex items-center gap-1">
+              <span>🖨️</span><span>A4 인쇄/PDF</span>
+            </button>
+          </div>
+        </div>
+
+        <h2 id="ws-title" class="text-xl sm:text-2xl font-bold text-navy leading-snug mb-3">중분류 제목</h2>
+
+        <!-- 학습상태, 수기작성횟수, 출제회차 컨트롤 바 -->
+        <div class="flex flex-wrap items-center gap-3 bg-slate-50 rounded-lg p-3 border border-slate-200 text-xs">
+          <div class="flex items-center gap-1.5">
+            <span class="font-semibold text-slate-600">학습상태:</span>
+            <select id="ws-status-select" onchange="updateCurrentMeta('status', this.value)" class="rounded-md border border-slate-300 px-2 py-1 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-accentBlue">
+              <option value="미작성">미작성</option>
+              <option value="기출정리">기출정리</option>
+              <option value="답안초안">답안초안</option>
+              <option value="수기연습">수기연습</option>
+              <option value="암기완료">암기완료</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 border-l border-slate-300 pl-3">
+            <span class="font-semibold text-slate-600">수기작성:</span>
+            <button onclick="adjustHandwriting(-1)" class="w-6 h-6 rounded bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700">-</button>
+            <span id="ws-handwriting-count" class="font-bold text-navy w-6 text-center">0</span>
+            <button onclick="adjustHandwriting(1)" class="w-6 h-6 rounded bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700">+</button>
+            <span class="text-slate-500">회</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 border-l border-slate-300 pl-3 flex-wrap">
+            <span class="font-semibold text-slate-600">출제회차:</span>
+            <div id="ws-sessions" class="flex flex-wrap gap-1"></div>
+          </div>
+        </div>
+
+        <!-- 연계주제 위키링크 칩 -->
+        <div class="mt-3 flex flex-wrap items-center gap-1.5 no-print">
+          <span class="text-xs font-semibold text-slate-500">🔗 연계주제:</span>
+          <div id="ws-related-chips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- SECTION 1: 실제 기출문항 아카이브 -->
+      <div class="print-break-avoid">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-base font-bold text-navy flex items-center gap-1.5">
+            <span>📌</span><span>1. 실제 기출문항 아카이브</span>
+          </h3>
+          <button onclick="toggleAddQuestionForm()" class="px-2.5 py-1 rounded-lg bg-navy/10 hover:bg-navy/20 text-navy text-xs font-semibold transition no-print">
+            + 기출문항 추가
+          </button>
+        </div>
+
+        <!-- 인라인 기출문항 추가 폼 -->
+        <div id="add-question-form" class="hidden mb-3 p-3 bg-sky-50 border border-sky-200 rounded-lg space-y-2 no-print">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="new-q-session" placeholder="회차 (예: 138회)" class="rounded border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+            <input type="text" id="new-q-period" placeholder="교시 (예: 2교시)" class="rounded border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+            <select id="new-q-type" class="rounded border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
+              <option value="서술형(25점)">서술형(25점)</option>
+              <option value="단답형(10점)">단답형(10점)</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="new-q-text" placeholder="실제 기출문제 원문을 입력하세요..." class="flex-1 rounded border border-slate-300 px-2.5 py-1.5 text-xs bg-white" />
+            <button onclick="addQuestionToCurrent()" class="px-3 py-1.5 rounded bg-accentBlue hover:bg-sky-700 text-white text-xs font-semibold">추가</button>
+            <button onclick="toggleAddQuestionForm()" class="px-2.5 py-1.5 rounded bg-white border border-slate-300 text-slate-600 text-xs">취소</button>
+          </div>
+        </div>
+
+        <!-- 기출문항 테이블 -->
+        <div class="overflow-x-auto rounded-lg border border-slate-200">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead class="bg-navy text-white">
+              <tr>
+                <th class="p-2.5 w-16 text-center">회차</th>
+                <th class="p-2.5 w-16 text-center">교시</th>
+                <th class="p-2.5 w-24 text-center">유형</th>
+                <th class="p-2.5">기출문항 원문</th>
+                <th class="p-2.5 w-12 text-center no-print">삭제</th>
+              </tr>
+            </thead>
+            <tbody id="ws-questions-tbody" class="divide-y divide-slate-200 bg-white">
+              <!-- JS 동적 렌더링 -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SECTION 2: 중분류 통합 답안지 (합격자 양식) -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="text-base font-bold text-navy flex items-center gap-1.5">
+            <span>📝</span><span>2. 중분류 통합 답안지 (합격자 양식)</span>
+          </h3>
+          <div class="flex items-center gap-1.5 no-print">
+            <button id="btn-read-mode" onclick="setEditorMode('read')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-navy text-white transition">
+              읽기 모드
+            </button>
+            <button id="btn-edit-mode" onclick="setEditorMode('edit')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              편집 모드
+            </button>
+            <button id="btn-grid-toggle" onclick="toggleGridSheetMode()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition ml-1">
+              격자 답안지 보기
+            </button>
+          </div>
+        </div>
+
+        <!-- 읽기 모드 뷰어 -->
+        <div id="ws-answer-read" class="md-content bg-white rounded-xl border border-slate-200 p-5 transition-all">
+          <!-- JS 마크다운 렌더링 -->
+        </div>
+
+        <!-- 편집 모드 에디터 -->
+        <div id="ws-answer-edit" class="hidden space-y-2 no-print">
+          <textarea id="ws-answer-textarea" rows="18" oninput="updateCurrentAnswer(this.value)" class="w-full rounded-xl border border-slate-300 p-4 text-xs sm:text-sm font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-accentBlue" placeholder="마크다운 형식으로 통합 답안지를 작성하세요... (자동 저장됩니다)"></textarea>
+          <p class="text-[11px] text-slate-500">※ 수정 내용은 브라우저(localStorage)에 즉시 자동 저장됩니다. 마크다운 표(|), 제목(###), 굵게(**텍스트**)를 지원합니다.</p>
+        </div>
+      </div>
+
+      <!-- SECTION 3: 수기 작성 & 암기 노트 + 참고문헌 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-200 print-break-avoid">
+        <div class="bg-amber-50/60 rounded-xl p-4 border border-amber-200/80 space-y-2.5">
+          <h3 class="text-sm font-bold text-amber-900 flex items-center gap-1.5">
+            <span>✍️</span><span>3. 수기 작성 & 암기 노트 (직접 보완 공간)</span>
+          </h3>
+          <div>
+            <label class="block text-[11px] font-bold text-amber-800 mb-1">필수 도식 / 핵심 수식 / 암기 두문자</label>
+            <textarea id="ws-keywords-memo" rows="3" oninput="updateCurrentMeta('keywordsMemo', this.value)" class="w-full rounded-lg border border-amber-200 bg-white p-2.5 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400" placeholder="시험지에 반드시 그릴 도식, 수식, 암기 두문자를 정리하세요..."></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-amber-800 mb-1">개인 보완 메모 및 최신 법령·정책 동향</label>
+            <textarea id="ws-personal-memo" rows="3" oninput="updateCurrentMeta('personalMemo', this.value)" class="w-full rounded-lg border border-amber-200 bg-white p-2.5 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400" placeholder="최신 개정 법령, 스터디 보완 사항 등을 누적 기록하세요..."></textarea>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2.5">
+          <h3 class="text-sm font-bold text-navy flex items-center gap-1.5">
+            <span>📚</span><span>4. 참고문헌 및 관련 법령</span>
+          </h3>
+          <textarea id="ws-references" rows="7" oninput="updateCurrentMeta('references', this.value)" class="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs text-slate-700 leading-relaxed focus:outline-none focus:ring-2 focus:ring-accentBlue" placeholder="참고문헌, 환경부 지침, 관련 법령을 기록하세요..."></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 토스트 알림 컨테이너 -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: 옵시디언 · GitHub 실시간 자동 동기화 설정 -->
+  <!-- ========================================================= -->
+  <div id="sync-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 class="text-base font-bold text-navy">🔗 옵시디언 · GitHub 저장소 실시간 연동</h3>
+        <button onclick="closeModal('sync-modal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <p class="text-slate-600 leading-relaxed bg-sky-50 p-3 rounded-lg border border-sky-100">
+          옵시디언 볼트를 GitHub 저장소(Public)와 연결해 두면, 옵시디언에서 작성·수정한 <code>.md</code> 노트들이 이 웹페이지에 <strong>실시간으로 자동 반영</strong>됩니다.
+        </p>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">GitHub 사용자명</label>
+            <input type="text" id="gh-owner" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="BigRich999" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">저장소 이름 (Repository)</label>
+            <input type="text" id="gh-repo" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="air-pe-study" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">브랜치 (Branch)</label>
+            <input type="text" id="gh-branch" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="main" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">옵시디언 볼트 하위 경로 (선택)</label>
+            <input type="text" id="gh-path" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" placeholder="비워두면 최상위(root) 전체" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 pt-1 cursor-pointer">
+          <input type="checkbox" id="gh-autosync" class="rounded text-accentBlue focus:ring-accentBlue" />
+          <span class="font-medium text-slate-700">웹페이지 열 때 GitHub에서 자동 동기화</span>
+        </label>
+        <div id="sync-progress-box" class="hidden p-2.5 rounded-lg bg-slate-100 text-slate-700 font-mono text-[11px]"></div>
+      </div>
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button onclick="closeModal('sync-modal')" class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-50">닫기</button>
+        <button onclick="saveSyncConfigAndSync()" id="btn-run-sync" class="px-4 py-2 rounded-lg bg-accentBlue hover:bg-sky-700 text-white text-xs font-semibold transition">
+          저장 및 지금 동기화 실행
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: 새 중분류 추가 -->
+  <!-- ========================================================= -->
+  <div id="new-topic-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 class="text-base font-bold text-navy">+ 새 중분류 노트 추가</h3>
+        <button onclick="closeModal('new-topic-modal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">대분류</label>
+          <input type="text" id="nt-category" class="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="예: 가스상 오염물질 제어" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">중분류 제목 *</label>
+          <input type="text" id="nt-title" class="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="예: 매립가스(LFG) 정제 및 활용" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">2027 출제기준 세부항목 (선택)</label>
+          <input type="text" id="nt-standard" class="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="예: 6-8. 기타 대기오염물질 저감기술" />
+        </div>
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button onclick="closeModal('new-topic-modal')" class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-600 text-xs font-semibold">취소</button>
+        <button onclick="createNewTopic()" class="px-4 py-2 rounded-lg bg-navy hover:bg-slate-800 text-white text-xs font-semibold">생성</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: 옵시디언 ↔ GitHub 자동연동 가이드 -->
+  <!-- ========================================================= -->
+  <div id="guide-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+        <h3 class="text-base font-bold text-navy">📖 옵시디언 ↔ GitHub Pages 완전 자동연동 가이드</h3>
+        <button onclick="closeModal('guide-modal')" class="text-slate-400 hover:text-slate-600 text-lg font-bold">✕</button>
+      </div>
+      <div class="space-y-3.5 text-xs text-slate-700 leading-relaxed">
+        <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-900">
+          <strong>핵심 원리:</strong> 옵시디언에서 작성한 <code>.md</code> 파일을 <strong>Obsidian Git</strong> 플러그인으로 GitHub 저장소에 자동 백업(Push)하면, 이 <code>index.html</code> 웹페이지가 GitHub API를 통해 최신 <code>.md</code> 파일들을 자동으로 읽어와 화면에 즉시 반영합니다.
+        </div>
+        <ol class="list-decimal list-inside space-y-2.5">
+          <li><strong>GitHub 저장소 준비:</strong> <code>BigRich999</code> 계정에 Public 저장소(예: <code>air-pe-study</code>)를 만들고, 이 <code>index.html</code> 파일을 최상단에 업로드한 뒤 <strong>Settings → Pages → Branch: main</strong>으로 배포합니다.</li>
+          <li><strong>옵시디언에 Obsidian Git 설치:</strong> 옵시디언 설정 → 커뮤니티 플러그인 → <code>Obsidian Git</code>을 검색하여 설치 및 활성화합니다.</li>
+          <li><strong>자동 백업 주기 설정:</strong> <code>Obsidian Git</code> 설정에서 <em>Vault backup interval (minutes)</em>을 <strong>5분</strong> 또는 <strong>10분</strong>으로 지정하면, 옵시디언에서 답안을 수정할 때마다 자동으로 GitHub에 업로드됩니다.</li>
+          <li><strong>웹페이지 자동 동기화:</strong> 이 웹페이지 상단의 <strong>[🔗 옵시디언·GitHub 연동]</strong>에서 저장소 정보를 확인하고 <em>"페이지 열 때 자동 동기화"</em>를 체크해 두면, PC·스마트폰 어디서 접속하든 항상 옵시디언의 최신 답안이 표시됩니다.</li>
+          <li><strong>오프라인 즉시 반영:</strong> GitHub 없이 PC에서만 바로 확인하고 싶을 때는 상단 <strong>[📂 옵시디언 폴더 불러오기]</strong>로 내 PC의 볼트 폴더를 선택하면 즉시 반영됩니다.</li>
+        </ol>
+      </div>
+      <div class="mt-5 flex justify-end">
+        <button onclick="closeModal('guide-modal')" class="px-4 py-2 rounded-lg bg-navy text-white text-xs font-semibold">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 기본 탑재 15개 초고빈출 중분류 데이터 (실제 기출문항 + 합격자 통합 답안지)
+    // =========================================================================
+    const DEFAULT_TOPICS = [
+      {
+        id: 'denox',
+        category: '가스상 오염물질 제어',
+        title: '배연탈질(SNCR/SCR)',
+        standard: '6-3. 가스상 오염물질 저감기술',
+        freq: 10,
+        sessions: ['135회', '132회', '117회', '114회', '111회', '107회', '101회', '99회', '96회', '95회'],
+        recent: '135회',
+        status: '답안초안',
+        handwritingCount: 0,
+        related: ['배연탈황 및 석유탈황', '초미세먼지(PM2.5) 특성·생성', '전기집진기(EP)'],
+        questions: [
+          { session: '135회', period: '2교시', type: '서술형(25점)', text: '배연탈질 공법(SNCR, SCR)의 원리 및 설계인자를 비교 설명하시오.' },
+          { session: '132회', period: '3교시', type: '서술형(25점)', text: '음폐수를 이용한 질소산화물 제어에 대하여 설명하시오.' },
+          { session: '117회', period: '3교시', type: '서술형(25점)', text: 'Hybrid SNCR/SCR system의 설비 구성, 특성 및 고려사항에 대하여 설명하시오.' },
+          { session: '114회', period: '1교시', type: '단답형(10점)', text: '선택적비촉매환원법(SNCR)과 선택적촉매환원법(SCR)을 비교하여 서술하시오.' },
+          { session: '111회', period: '2교시', type: '서술형(25점)', text: 'SRF, Bio-SRF 연소공정 배출가스 중 NOx 저감방안에 대하여 설명하시오.' },
+          { session: '107회', period: '2교시', type: '서술형(25점)', text: 'NH3를 이용한 SNCR 공정에서 NOx 제어에 영향을 미치는 동력학적 인자와 엔지니어링 인자에 대해서 설명하시오.' },
+          { session: '101회', period: '3교시', type: '서술형(25점)', text: '연소장치에서 배출되는 700℃ 배가스에 포함된 질소산화물을 암모니아 환원제를 사용하는 선택적촉매환원법(SCR)으로 처리하려고 할 때 설계 고려사항 및 설계절차를 설명하시오.' },
+          { session: '99회', period: '2교시', type: '서술형(25점)', text: 'SCR 시스템의 원리 및 특징, Catalyst Regeneration 기술에 대하여 서술하시오.' },
+          { session: '96회', period: '1교시', type: '단답형(10점)', text: 'SNCR(선택적 무촉매 환원법)에 대하여 서술하시오.' },
+          { session: '95회', period: '2교시', type: '서술형(25점)', text: '연소 배가스 중 NOx 제어를 위한 촉매 피독 원인 및 대책을 설명하시오.' }
+        ],
+        answer: `### 1. 개요
+1) 연료연소시설 및 소각시설에서 배출되는 질소산화물(NOx)은 대기 중 광화학 반응에 의해 오존(O3) 및 2차 초미세먼지(PM2.5)를 유발하는 핵심 전구물질이다.
+2) 연소조절(Low-NOx 버너 등)만으로 강화된 배출허용기준을 충족하기 어려운 경우 후처리 배연탈질 공법인 **SNCR** 및 **SCR**을 적용하며, 장기적 효율 유지를 위해 촉매 피독 방지 및 재생 관리가 필수적이다.
+
+### 2. 반응 원리 및 황성분 촉매 피독 메커니즘
+- **암모니아(NH3) 환원:** \`4NO + 4NH3 + O2 → 4N2 + 6H2O\`
+- **요소수(Urea) 환원:** \`4NO + 2(NH2)2CO + O2 → 4N2 + 4H2O + 2CO2\`
+- **촉매 피독(황산암모늄 염):** 미반응 암모니아(NH3 Slip)가 배가스 중 SO3와 반응하여 점착성이 강한 **NH4HSO4(산성황산암모늄)**을 생성, 촉매 활성점을 폐색시키고 후단 열교환기 부식 및 백연(NH4Cl)을 유발함.
+
+### 3. SNCR vs SCR 비교 및 촉매 종류별 특성
+
+| 구분 | SNCR (선택적 무촉매 환원법) | SCR (선택적 촉매 환원법) |
+| :--- | :--- | :--- |
+| 원리 | 촉매 없이 고온에서 환원제 직접 분사 | 촉매(V2O5-TiO2 등) 이용 저온 선택적 환원 |
+| 제거효율 | 40 ~ 70% | 90% 이상 (고효율) |
+| 운전온도 | 850 ~ 1,100℃ (Temperature Window) | 250 ~ 400℃ (저온 촉매 180~220℃) |
+| 설치위치 | 연소실 후단 (소요면적 작음) | B/F, EP 후단 (별도 촉매탑 공간 필요) |
+| NH3 Slip | 약 15 ppm 내외 (당량비 1.5~2.0) | 약 5~10 ppm 이하 (당량비 1.1~1.3) |
+| 핵심 설계인자 | 온도창, 체류시간, 환원제 혼합도, O2 농도 | 공간속도(SV), 당량비, 황함유량, 압력손실 |
+
+- **V2O5-TiO2(바나듐-티타니아계):** SO2 및 수분 내구성이 우수하여 발전소·보일러에 가장 널리 적용.
+- **촉매 재생기술(Catalyst Regeneration):** 물리적 세정(에어/수세정) → 화학적 세정(산·알칼리 용출) → 활성성분(V2O5, WO3) 재함침 및 소성.
+
+### 4. 문제점 및 개선대책 (Hybrid SNCR/SCR)
+- **문제점:** SNCR은 온도창 이탈 시 효율 급감 및 Slip 과다, SCR은 초기투자비·촉매 교체비 과다 및 촉매 피독 위험.
+- **개선대책:** 1차 연소실 SNCR로 부하를 저감하고 2차 소형 SCR로 잔여 NOx 및 Slip된 NH3를 동시 처리하는 **Hybrid SNCR/SCR 시스템** 적용, 전단 탈황·집진 강화.
+
+### 5. 결론 및 제언
+통합환경관리제도 시행으로 초저농도 NOx 규제가 강화됨에 따라, Hybrid 탈질 공법 및 저온 고활성 촉매 개발과 폐촉매 재생 자원순환 체계 구축이 필수적이다. **"끝"**`,
+        keywordsMemo: '• 당량비: SNCR(1.5~2.0) vs SCR(1.1~1.3)\n• 온도창: SNCR(850~1,100℃) vs SCR(250~400℃)\n• 피독물질: NH4HSO4 (산성황산암모늄)',
+        personalMemo: '음폐수 내 질소성분(암모니아성 질소)을 환원제로 활용하는 친환경 SNCR 공정 사례 추가 확인 필요.',
+        references: '• 강공언 외, 『대기오염방지기술』, 동화기술\n• 한국환경공단, 『촉매독에 대한 관리와 대책』\n• 한서대학교, 『폐탈질 SCR촉매의 재생을 위한 촉매 성능 평가기법 및 재생기술』'
+      },
+      {
+        id: 'modeling-proc',
+        category: '대기기상/확산·모델링',
+        title: '대기확산 모델링 절차·입력자료',
+        standard: '3-3. 대기오염 모델의 종류 및 적용 특성',
+        freq: 9,
+        sessions: ['138회', '129회', '126회', '117회', '108회', '105회', '101회', '95회'],
+        recent: '138회',
+        status: '답안초안',
+        handwritingCount: 0,
+        related: ['연기 유동특수현상(다운워시 등)', '통합환경허가제도 및 BAT', '역전층(침강·복사역전)'],
+        questions: [
+          { session: '138회', period: '4교시', type: '서술형(25점)', text: '대기확산 모델링의 목적과 모델의 종류, 입력자료, 절차에 대하여 설명하시오.' },
+          { session: '129회', period: '3교시', type: '서술형(25점)', text: '환경영향평가 업무와 관련한 대기모델링 절차와 방법 및 고려사항에 대하여 설명하시오.' },
+          { session: '126회', period: '1교시', type: '단답형(10점)', text: 'Brute-Force Method(BFM)' },
+          { session: '117회', period: '2교시', type: '서술형(25점)', text: '우리나라 환경영향평가 권장모델과 미국 EPA의 SCRAM 권장모델을 비교 설명하시오.' },
+          { session: '108회', period: '1교시', type: '단답형(10점)', text: '대기모델의 기상 입력자료 작성방법과 기상 모델링 결과의 적합성 검증방법' },
+          { session: '105회', period: '2교시', type: '서술형(25점)', text: '국가 대기정책 수립 및 평가를 위한 대기질 모델링 계획시 화학물질 조성, 수송, 제거 과정 등을 포함한 시간과 공간에 대한 기상장 모델링 방법에 대하여 설명하시오.' },
+          { session: '101회', period: '2교시', type: '서술형(25점)', text: '대기확산 모델링 수행에서 기상 자료 동화(assimilation)에 대하여 설명하시오.' },
+          { session: '95회', period: '2교시', type: '서술형(25점)', text: '대기질 예측결과 중 NO2/NOx 변환방법의 종류를 쓰고, 우리나라에서 적용하는 방법과 그에 따른 문제점을 설명하시오.' },
+          { session: '95회', period: '3교시', type: '서술형(25점)', text: '오염물질 확산평가에서 연직방향(z 방향) 오차의 발생과 개선에 대하여 설명하시오.' }
+        ],
+        answer: `### 1. 개요
+1) 대기확산 모델링은 배출원에서 방출된 대기오염물질이 대기 중 이류(Advection), 확산(Diffusion), 화학반응 및 침적(Deposition) 과정을 거쳐 수용체 지점에 도달하는 농도를 수학적·물리적으로 예측하는 기법이다.
+2) 환경영향평가, 통합환경허가, 국가 대기정책 수립 및 기여도 평가의 정량적 근거로 활용되며, 적정 모델 선정, 기상·배출량 입력자료 구축, 자료동화 및 적합성 검증이 필수적이다.
+
+### 2. 모델링 목적 및 모델 종류 (국내 vs 미국 EPA SCRAM 비교)
+- **목적:** ① 사업 시행에 따른 대기질 영향 예측 및 환경기준 달성 판정, ② 배출원별 기여도 분석(BFM) 및 저감효과 정량화, ③ 굴뚝 높이·방지시설 설계 근거 확보.
+
+| 구분 | 국내 환경영향평가 권장모델 | 미국 EPA SCRAM 권장모델 | 적용 특성 및 대상 |
+| :--- | :--- | :--- | :--- |
+| 단거리·평탄/복잡지형 | AERMOD, ISCST3(구) | AERMOD | 정상상태 가우시안 플룸, 50km 이내 점·면·체적 |
+| 장거리·비정상/복잡지형 | CALPUFF | CALPUFF(대체모델) | 비정상 라그랑지안 퍼프, 50km 이상·해륙풍 |
+| 도로·선오염원 | CALINE3/4, AERMOD | AERMOD, CAL3QHC/R | 도로변 CO, NO2, PM 선오염원 예측 |
+| 광화학·2차오염물질 | CMAQ, CAMx | CMAQ, CAMx | 오일러 격자형 3차원 광화학수송모델(O3, PM2.5) |
+
+### 3. 모델링 수행 절차 및 4대 입력자료
+- **수행 절차:** \`목적·범위 설정 → 현황조사(배경농도·지형) → 모델 선정 → 입력자료 구축 → 모델 구동 및 검증 → 가중농도·기준 비교 → 저감방안 수립\`
+- **4대 입력자료:** ① **배출원 자료**(좌표, 배출량, 굴뚝높이·내경, 가스온도·속도, BPIP), ② **기상자료**(지상·상층 기상, 알베도·보웬비·거칠기길이), ③ **지형자료**(DEM, 토지피복도), ④ **수용체 자료**(격자점 및 정온시설).
+
+### 4. 기상장 모델링, 자료동화(Data Assimilation) 및 적합성 검증
+- **기상장 모델링:** 국가 정책 모델링 시 \`WRF(3차원 기상장) → SMOKE(배출량 화학종 분화) → CMAQ/CAMx(광화학수송·침적)\` 체계 적용.
+- **기상 자료 동화(Assimilation):** 수치예보 모델의 배경장에 실제 관측자료(AWS, 라디오존데, 위성)를 결합하여 초기조건 및 모사 정확도를 높이는 기법 (종류: **FDDA(Nudging)**, 최적내삽법(OI), **3D/4D-Var**, 앙상블 칼만필터(EnKF)).
+- **적합성 검증:** 정성적(시계열, 바람장미, 산점도) + 정량적 통계지표(**RMSE** 풍속 ≤2m/s, **MBE/Bias** 기온 ±0.5K, **IOA** 0.6~0.8 이상, **R**).
+
+### 5. 세부 핵심 쟁점 (NO2/NOx 변환 · 연직오차 · BFM)
+- **NO2/NOx 변환방법:** Tier 1(전량변환법) / Tier 2(**ARM, ARM2** - 국내 주로 적용) / Tier 3(OLM, PVMRM). 국내 배경 O3 상승 및 초기비(ISR) 실측 부족으로 Tier 2 적용 시 과대·과소평가 문제 발생.
+- **연직방향(z) 오차 및 개선:** 야간 안정층·혼합고 산정 오차, 복잡지형·유효굴뚝고도 한계 → 상층 관측자료 동화, 연속 난류이론(AERMOD), 고해상도 토지피복 및 PRIME 건물다운워시 적용.
+- **Brute-Force Method(BFM):** 특정 배출원의 배출량을 일정 비율 삭감한 시나리오와 기준 시나리오의 농도 차이로 기여농도 산정 (\`기여농도 = (C_base - C_red) / 삭감률\`). 직관적이나 2차 오염물질의 **비선형성** 및 구동 횟수 급증 한계(보완: DDM, PSAT/ISAM).
+
+### 6. 결론 및 제언
+대기확산 모델링은 입력자료의 품질이 신뢰도를 결정(GIGO 원칙)하므로 국내 지형·기상 특성에 맞는 고유 배출계수·ISR DB 구축과 자료동화·검증 표준화가 요구된다. **"끝"**`,
+        keywordsMemo: '• 검증지표: RMSE, MBE(Bias), IOA, R\n• NO2 변환: Tier1(전량) - Tier2(ARM2) - Tier3(OLM, PVMRM)\n• 자료동화: FDDA(Nudging), 3D/4D-Var, EnKF',
+        personalMemo: '통합환경허가제도 vs 건강영향평가 배경·가중농도 산정 방식 비교(138회 기출) 내용 연계 정리 필요.',
+        references: '• 이종범, 『대기오염기상학』, 동화기술\n• 윤오섭, 『대기오염과 미기상학』, 동화기술\n• 국립환경과학원, 『대기질 모델링 가이드라인』'
+      },
+      {
+        id: 'ghg-ets',
+        category: '기후변화/온실가스',
+        title: '온실가스 배출권거래제(할당·상쇄)',
+        standard: '5-3. 지구온난화(온실가스, 기후변화협약, 대책)',
+        freq: 8,
+        sessions: ['123회', '117회', '114회', '110회', '108회', '105회', '98회'],
+        recent: '123회',
+        status: '답안초안',
+        handwritingCount: 0,
+        related: ['통합환경허가제도 및 BAT', '대기확산 모델링 절차·입력자료'],
+        questions: [
+          { session: '123회', period: '2교시', type: '서술형(25점)', text: '국가 배출권 할당계획 중 2차 할당계획 대비 3차 할당계획 주요 변경 사항에 대하여 설명하시오.' },
+          { session: '117회', period: '4교시', type: '서술형(25점)', text: '제2차 계획기간 배출권 이월·차입·상쇄 기준에 대하여 설명하시오.' },
+          { session: '114회', period: '2교시', type: '서술형(25점)', text: '온실가스 배출권의 할당 및 거래(배출허용총량, 배출권 총 수량의 개념, 업체별 배출권 할당 체계)를 설명하시오.' },
+          { session: '110회', period: '1교시', type: '단답형(10점)', text: '온실가스의 업체별 할당방식에 대하여 설명하시오.' },
+          { session: '108회', period: '1교시', type: '단답형(10점)', text: '배출권거래제 상쇄 제도' },
+          { session: '105회', period: '1교시', type: '단답형(10점)', text: '배출권 거래제에서 상쇄(Offset) 제도' },
+          { session: '105회', period: '3교시', type: '서술형(25점)', text: '정부가 배출권의 할당 및 거래 제도를 수립·시행할 때 따라야 하는 5가지 원칙을 설명하시오.' },
+          { session: '98회', period: '2교시', type: '서술형(25점)', text: '배출권거래제의 정의, 도입사유, 운영절차를 설명하고, 온실가스 목표제와 배출권거래제의 차이점을 설명하시오.' }
+        ],
+        answer: `### 1. 개요
+1) 온실가스 배출권거래제(K-ETS)는 국가 온실가스 감축목표(2030 NDC, 2050 탄소중립)를 비용 효과적으로 달성하기 위해 시장 메커니즘을 활용하여 온실가스 배출권의 할당 및 거래를 허용하는 제도이다.
+2) 기존의 규제 중심인 온실가스·에너지 목표관리제와 달리, 감축 여유분 판매 및 부족분 구매·상쇄 등 유연성 수단을 통해 산업계의 자율적 감축을 유도한다.
+
+### 2. 업체별 할당방식 (GF vs BM) 및 3차 할당계획 주요 변경사항
+
+| 구분 | GF (Grandfathering, 과거배출량 기반) | BM (Bench-Mark, 원단위 효율 기반) |
+| :--- | :--- | :--- |
+| 개념 | 기준기간 과거 배출실적에 비례하여 할당 | 업종별 평균 배출효율(원단위) 기준으로 할당 |
+| 특징 | 기존 다배출 업체에 유리, 효율개선 유인 부족 | 고효율·친환경 설비 투자 업체에 유리 |
+| 전환 방향 | 점진적 축소 | 3차 계획기간(2021~2025) 60% 이상 확대 적용 |
+
+- **3차 할당계획 주요 변경:** 유상할당 비율 상향(3% → 10% 이상), BM 할당 확대, 제3자(금융기관 등) 시장 참여 허용, 전환부문 통합할당.
+
+### 3. 상쇄제도(Offset) 및 유연성 메커니즘
+- **상쇄제도:** 할당대상업체가 외부 감축사업(법적 의무 외 **추가성** 입증 필수)을 통해 감축한 실적을 외부사업 감축량(KOC)으로 인증받아 상쇄배출권(KCU)으로 전환하여 제출하는 제도(제출 한도: 배출량의 5% 이내).
+- **이월 및 차입:** 잉여 배출권을 차기 이행연도로 이월하거나, 부족 시 차기 연도 할당량의 일부를 차입하여 시장 가격 급변동을 완화.
+
+### 4. 문제점 및 개선대책
+- **문제점:** 무상할당 비중 과다로 인한 감축 유인 저하, 배출권 가격 변동성, EU 탄소국경조정제도(CBAM) 대응 부담.
+- **개선대책:** 유상할당 단계적 확대 및 수입금의 탄소중립 R&D·감축설비 재투자, 국제감축사업(ITMO) 연계 확대, 정확한 MRV(측정·보고·검증) 체계 고도화.
+
+### 5. 결론 및 제언
+배출권거래제의 실효성 제고와 CBAM 등 글로벌 탄소무역규제 대응을 위해 기업은 공정 효율화, 무탄소에너지(CF100) 전환 및 CCUS 기술 도입을 선제적으로 추진해야 한다. **"끝"**`,
+        keywordsMemo: '• 할당방식: GF(과거배출량) → BM(효율기준)\n• 상쇄흐름: 외부감축사업(추가성) → KOC → KCU\n• 3차 계획: 유상할당 10%, BM 확대, 제3자 참여',
+        personalMemo: '제4차 계획기간(2026~2030) 유상할당 비율 및 NDC 상향 동향 업데이트 필요.',
+        references: '• 환경부, 『온실가스 배출권의 할당 및 거래에 관한 법률 시행령』\n• 한국환경공단, 『배출권거래 저탄소 녹색성장』\n• IPCC, 『2006 IPCC Guidelines for National Greenhouse Gas Inventories』'
+      },
+      {
+        id: 'tms-cleansys',
+        category: '대기측정/분석·TMS',
+        title: '굴뚝원격감시체계(Clean SYS/TMS)',
+        standard: '4-8. 굴뚝원격감시체계(TMS)',
+        freq: 7,
+        sessions: ['129회', '117회', '102회', '98회', '96회'],
+        recent: '129회',
+        status: '답안초안',
+        handwritingCount: 0,
+        related: ['여과집진장치(Bag Filter)', '통합환경허가제도 및 BAT'],
+        questions: [
+          { session: '129회', period: '1교시', type: '단답형(10점)', text: '편향시험(Bias Test)' },
+          { session: '129회', period: '2교시', type: '서술형(25점)', text: '굴뚝자동측정기기의 부착 업무절차에 대하여 설명하시오.' },
+          { session: '129회', period: '3교시', type: '서술형(25점)', text: '대기배출시설의 사물인터넷(IoT) 측정기기 개념, 부착 대상시설 및 부착방법에 대하여 설명하시오.' },
+          { session: '117회', period: '2교시', type: '서술형(25점)', text: '굴뚝원격감시체계(Clean SYS) 운영 관련 무효자료의 의미와 대체자료 생성기준에 대하여 설명하시오.' },
+          { session: '102회', period: '4교시', type: '서술형(25점)', text: '굴뚝원격감시체계(Clean Sys)에서 측정기기 설치시 설치환경과 관련된 주요사항 및 측정값에 대한 표준상태 보정방법에 대하여 설명하시오.' },
+          { session: '98회', period: '2교시', type: '서술형(25점)', text: 'Clean SYS(굴뚝원격감시체계)의 개요 및 목적, 부착대상시설 및 측정항목, 사업추진체계 및 기대효과를 설명하시오.' },
+          { session: '96회', period: '1교시', type: '단답형(10점)', text: 'TMS(굴뚝원격감시체계)' }
+        ],
+        answer: `### 1. 개요
+1) 굴뚝원격감시체계(Clean SYS/TMS)는 대형 사업장(1~3종) 굴뚝에 자동측정기기를 부착하여 대기오염물질 배출농도와 유량을 24시간 실시간으로 측정·전송·관리하는 시스템이다.
+2) 최근 소규모 사업장(4~5종)의 방지시설 적정 가동 여부를 원격 감시하는 **사물인터넷(IoT) 측정기기** 부착이 의무화되어 전 사업장 실시간 관리 체계가 완성되었다.
+
+### 2. TMS 부착 업무절차 및 측정항목
+- **업무절차:** \`부착대상 검토·통보(행정기관) → 측정기기 설치·완료신고(사업장/정도검사) → 신뢰성시험 요청 → 통합·정도확인시험(관제센터) → 적합 판정 후 행정자료 활용\`
+- **측정항목(7+3종):** 오염물질 7종(먼지, SO2, NOx, HCl, HF, NH3, CO) + 보정항목 3종(O2, 유량, 온도).
+
+### 3. 신뢰성시험(편향시험) 및 무효·대체자료 생성
+- **편향시험(Bias Test):** 시료채취관 전단에 교정가스를 주입하여 도관 누설 및 흡착 여부를 확인.
+  \`오차율(%) = |표준가스 측정값 - 채취점 주입시 측정값| / 표준가스 측정값 × 100 ≤ 5% 이하\`
+- **무효자료 및 대체자료:** 전원단절, 교정중, 동작불량 등 비정상 자료는 무효 처리하며, 정상가동 직전 3시간 평균값 또는 최근 30일 정상평균값 등으로 대체자료를 생성한다.
+
+### 4. 소규모 사업장(4~5종) IoT 측정기기 부착기준
+
+| 방지시설 종류 | 배출시설 부착 | 방지시설 부착 IoT 측정기기 |
+| :--- | :--- | :--- |
+| 원심력·세정·전기집진 | 전류계 | 전류계 (가동·중지 여부) |
+| 여과집진·흡착시설 | 전류계 | 전류계, **차압계**(전·후단), **온도계**(유입덕트) |
+| 흡수에 의한 시설 | 전류계 | 전류계, **pH계**(탱크 벽면 5~10cm 이격) |
+
+### 5. 결론 및 제언
+TMS와 IoT 측정기기 확대는 사후 단속에서 자율적·선제적 환경관리로의 전환을 의미한다. 소규모 사업장의 센서 오작동·통신두절 해소를 위한 사후관리 지원 및 정도관리(QA/QC) 강화가 병행되어야 한다. **"끝"**`,
+        keywordsMemo: '• TMS 항목: 먼·황·질·염·불·암·일 (7종) + 산·유·온 (3종)\n• 편향시험 허용오차: 5% 이하\n• IoT: 여과/흡착(전·차·온), 흡수(전·pH)',
+        personalMemo: '대기환경보전법 시행령 별표 1의3 IoT 부착 기한 및 예외 규정 확인.',
+        references: '• 한국환경공단, 『굴뚝원격감시체계(Clean SYS) 운영관리 매뉴얼』\n• 국립환경과학원, 『대기오염공정시험기준』'
+      },
+      {
+        id: 'bagfilter',
+        category: '입자상 물질/집진기술',
+        title: '여과집진장치(Bag Filter)',
+        standard: '6-2. 입자상 오염물질 저감기술',
+        freq: 7,
+        sessions: ['138회', '129회', '108회', '102회', '93회', '90회'],
+        recent: '138회',
+        status: '답안초안',
+        handwritingCount: 0,
+        related: ['전기집진기(EP)', '굴뚝원격감시체계(Clean SYS/TMS)', '초미세먼지(PM2.5) 특성·생성'],
+        questions: [
+          { session: '138회', period: '2교시', type: '서술형(25점)', text: '여과집진장치(Bag Filter)의 탈진 방식과 탈진 방식 선정 시 고려사항, 탈진 주기(Cleaning Cycle)가 압력 손실 및 집진 효율에 미치는 영향을 설명하시오.' },
+          { session: '129회', period: '1교시', type: '단답형(10점)', text: '여과집진장치에서 눈막힘 현상' },
+          { session: '129회', period: '4교시', type: '서술형(25점)', text: '여과집진장치의 집진원리 및 고장 원인과 대책에 대하여 설명하시오.' },
+          { session: '108회', period: '2교시', type: '서술형(25점)', text: '여과집진기(BF)의 운영 시 적정 여과저항치(압력손실)를 서술하고, 여과저항치가 높거나 낮을 경우 그 원인과 대책에 대해 설명하시오.' },
+          { session: '102회', period: '1교시', type: '단답형(10점)', text: '백필터에 있어서 Sieving Effect' },
+          { session: '93회', period: '2교시', type: '서술형(25점)', text: '여과집진기 장치설계(먼지 포집원리, 압력손실 발생원인 및 영향, 포집 효율특성)에 대하여 설명하시오.' },
+          { session: '90회', period: '1교시', type: '단답형(10점)', text: '대기 중 부유먼지 제거 메커니즘과 Cunningham 보정계수' }
+        ],
+        answer: `### 1. 개요
+1) 여과집진장치(Bag Filter)는 여과재(Filter Media)를 통과시켜 함진가스 중 입자상 물질을 99% 이상 고효율로 포집하는 장치이다.
+2) 적정 여과속도(ACR) 설계, 탈진방식·주기 최적화 및 노점 이하 운전에 따른 눈막힘(Blinding) 방지가 핵심이다.
+
+### 2. 집진원리 및 설계 고려사항
+- **4대 포집원리:** ① 관성충돌(조대입자), ② 직접차단(초층 Dust Cake 형성), ③ 확산(0.1㎛ 이하 브라운운동), ④ 정전기력 및 체거름(Sieving Effect).
+- **핵심 설계인자:** 여과속도(ACR, **0.7~1.2 m/min**), 상승속도(**60 m/min 이하**), 먼지부하(**0.2~1.0 kg/m²**), 탈진방식(Pulse-Jet, 역기류식, 진동식).
+
+### 3. 탈진주기 영향 및 눈막힘(Blinding) 현상
+- **탈진주기(Cleaning Cycle):** 너무 짧으면 **먼지 초층(Dust Cake)** 파괴로 효율 저하·여과포 마모, 너무 길면 압력손실(ΔP) 과다 상승으로 동력비 증가 → 차압 연동(ΔP Control) 탈진이 이상적.
+- **눈막힘 메커니즘:** \`노점 이하 운전 → 수분 응축 → Dust Cake 수분·금속산화물 부식 → 공극 영구 폐색 → ΔP 급증\` (대책: 열풍 예열, 단열 시공, 노점 +20℃ 이상 승온 운전).
+
+### 4. 고장 증상별 원인 및 대책
+
+| 고장 증상 | 주요 원인 | 조치 및 대책 |
+| :--- | :--- | :--- |
+| 압력손실(ΔP) 증가 | 탈진 불량, 압축공기 부족, 눈막힘, 솔밸브·타이머 고장 | 탈진 압력·빈도 상향, 콤프레셔 점검, 노점 이상 승온 및 여과포 세척·교체 |
+| 압력손실(ΔP) 감소 | 여과재 파손(찢어짐), 과탈진(초층 파괴), 송풍기 풍량 과소 | 파손 여과포 교체, 펄스 강도 하향, 송풍기 벨트·덕트 점검 |
+| Stack 분진 배출 | 여과포 구멍·고정부위 이탈, 케이싱 부식 누출 | 형광분말 누출 테스트 후 파손 여과포 교체 및 재결속 |
+
+### 5. 결론 및 제언
+현장 운영 시 압력손실 이상이나 여과포 파손을 즉시 감지하기 위해 IoT 디지털 차압계와 후단 분진 감시센서를 연동한 예방정비 체계를 구축해야 한다. **"끝"**`,
+        keywordsMemo: '• 설계치: ACR(0.7~1.2 m/min), 상승속도(≤60 m/min), 먼지부하(0.2~1.0 kg/m²)\n• 눈막힘 대책: 노점온도 +20℃ 이상 운전',
+        personalMemo: '고온·내화학성 여과재(PTFE, P84, 유리섬유 등) 특성 비교표 보완 필요.',
+        references: '• 환경부, 『각종 여과포 특성 비교(대기관리전문가 과정)』\n• 한국환경공단, 『대기방지시설별 특성 및 유지관리』'
+      },
+      {
+        id: 'esp',
+        category: '입자상 물질/집진기술',
+        title: '전기집진기(EP)',
+        standard: '6-2. 입자상 오염물질 저감기술',
+        freq: 7,
+        sessions: ['129회', '126회', '114회', '111회', '108회', '107회', '93회', '92회'],
+        recent: '129회',
+        status: '답안초안',
+        handwritingCount: 0,
+        related: ['여과집진장치(Bag Filter)', '배연탈질(SNCR/SCR)', '초미세먼지(PM2.5) 특성·생성'],
+        questions: [
+          { session: '129회', period: '2교시', type: '서술형(25점)', text: '전기집진기의 운전 및 유지관리상 주요 점검사항과 먼지의 비저항에 대하여 설명하시오.' },
+          { session: '126회', period: '1교시', type: '단답형(10점)', text: '전기집진장치에서의 전기저항 조절' },
+          { session: '114회', period: '3교시', type: '서술형(25점)', text: '전기집진장치의 집진과정, 장·단점, Deutsch-Anderson Equation과 이 식에 사용된 가정을 서술하시오.' },
+          { session: '111회', period: '3교시', type: '서술형(25점)', text: '전기집진기의 정류(Gas distribution) 중요성, 테스트·정류방법 및 시점에 대하여 설명하시오.' },
+          { session: '108회', period: '1교시', type: '단답형(10점)', text: '전기집진기의 정류(整流) 필요성과 정류방법' },
+          { session: '107회', period: '4교시', type: '서술형(25점)', text: '비산재(Fly Ash) 전기집진기의 설계인자와 값의 범위에 대해서 설명하시오.' },
+          { session: '92회', period: '2교시', type: '서술형(25점)', text: '전기집진장치에서 집진효율에 영향을 미치는 주요 인자들을 먼지 및 배출가스 특성을 중심으로 설명하시오.' }
+        ],
+        answer: `### 1. 개요
+1) 전기집진기(EP)는 고압 직류전원(25~60kV)을 인가하여 코로나 방전을 일으켜 분진을 대전시킨 후 쿨롱력으로 집진극에 포집하는 설비이다.
+2) 압력손실이 매우 작아 대풍량 화력발전소 등에 널리 쓰이며, **먼지 비저항(Resistivity)**과 **가스 정류(Gas Distribution)** 관리가 효율을 좌우한다.
+
+### 2. 집진 원리 및 Deutsch-Anderson 효율식
+- **효율식:** \`η = 1 - exp(-w · A / Q)\` (w: 유효이동속도, A: 집진판 면적, Q: 유량)
+- **작용하는 힘 4가지:** ① 전계강도에 의한 힘, ② 전기풍(코로나 방전), ③ 대전입자 쿨롱력, ④ 입자간 응집력.
+
+### 3. 먼지 비저항(ρ) 구간별 문제점 및 Gas Conditioning 대책
+적정 운전 비저항 범위는 **10^4 ~ 10^11 Ω·cm**이다.
+
+| 비저항 구간 | 발생 문제점 | 조절 대책 (Gas Conditioning) |
+| :--- | :--- | :--- |
+| 저비저항 (10^4 Ω·cm 이하) | 집진극 도달 즉시 전하 상실 → **재비산(Jumping)** | NH3 주입, 배가스 온도·습도 하향, 집진극 Baffle 설치 |
+| 고비저항 (10^11 Ω·cm 이상) | 절연체 작용으로 전압강하 → **역전리(Back Corona)** 및 탈진 곤란 | SO3 주입(고황연료 혼소), 배가스 습도 상향, 트리메틸아민·소다회 투입 |
+
+### 4. 운전·유지관리 점검사항 및 정류(Gas Distribution)
+- **시동 시:** 애자실 절연저항(100MΩ 이상) 확인, 히터 가열로 결로 방지.
+- **운전 시:** 정류판으로 균일 유속 유지(가스편류 시 재비산 유발), 전압·전류 Hunting 및 Spark 감시.
+- **정지 시:** 감전 예방을 위한 **LOTO(Lock Out Tag Out)** 및 잔류전하 접지 필수.
+
+### 5. 결론 및 제언
+건식 전기집진기의 미세먼지 재비산 한계를 극복하기 위해 후단 **습식 전기집진기(WESP)** 추가 또는 펄스하전 기술 도입을 검토해야 한다. **"끝"**`,
+        keywordsMemo: '• 적정 비저항: 10^4 ~ 10^11 Ω·cm\n• 저비저항(Jumping): NH3, 온·습도↓ / 고비저항(Back Corona): SO3, 습도↑\n• 정지 시 안전: LOTO 필수',
+        personalMemo: 'Deutsch-Anderson 식의 5가지 가정(난류 혼합 균일, 재비산 무시 등) 암기 보완.',
+        references: '• 강공언 외, 『대기오염방지기술』, 동화기술\n• 한국환경공단, 『대기방지시설별 특성 및 유지관리』'
+      },
+      {
+        id: 'absorption-adsorption',
+        category: '가스상 오염물질 제어',
+        title: '흡수 및 흡착',
+        standard: '6-3. 가스상 오염물질 저감기술',
+        freq: 6,
+        sessions: ['138회', '129회', '126회', '102회', '96회', '95회'],
+        recent: '138회',
+        status: '답안초안',
+        handwritingCount: 0,
+        related: ['VOCs/악취 산화처리(RTO/RCO)', '배연탈황 및 석유탈황'],
+        questions: [
+          { session: '138회', period: '1교시', type: '단답형(10점)', text: '흡수(Absorption)와 흡착(Adsorption) 비교' },
+          { session: '129회', period: '1교시', type: '단답형(10점)', text: '헨리의 법칙(Henry\'s Law)' },
+          { session: '129회', period: '3교시', type: '서술형(25점)', text: '흡착법의 원리와 흡착제의 종류에 대하여 설명하시오.' },
+          { session: '126회', period: '2교시', type: '서술형(25점)', text: '유해가스처리 기술에서 흡수이론(헨리법칙), 흡수제의 구비조건, 흡수 장치의 종류에 대하여 설명하시오.' },
+          { session: '102회', period: '1교시', type: '단답형(10점)', text: '유해가스 제어를 위한 충전탑에서 충전물이 갖추어야 할 조건 7가지 이상' },
+          { session: '96회', period: '1교시', type: '단답형(10점)', text: 'PSA(Pressure Swing Adsorption)' }
+        ],
+        answer: `### 1. 개요
+1) 유해가스 제어기술 중 **흡수법(Absorption)**은 액체에 대한 기체의 용해성 및 화학반응을 이용하며, **흡착법(Adsorption)**은 다공성 고체 표면에 오염물질을 물리·화학적으로 부착시켜 제거하는 기술이다.
+
+### 2. 흡수이론(헨리의 법칙) 및 흡수제 구비조건
+- **헨리의 법칙:** \`P = H · C\` (용해도가 작은 난용성 기체에 적용, 용해도가 작을수록 헨리상수 H 증가 및 액상측 저항 지배).
+- **흡수제 구비조건:** ① 용해도 클 것, ② 점도 작을 것(Flooding 방지), ③ 휘발성 낮을 것, ④ 화학적 안정·무독성, ⑤ 어는점 낮고 끓는점 높을 것, ⑥ 비부식성, ⑦ 저렴할 것.
+- **충전탑 채널링 방지:** 액체 재분배기 설치, 탑 직경/충전물 직경 비(D/d ≥ 8~10) 유지.
+
+### 3. 물리적 흡착 vs 화학적 흡착 및 흡착제 비교
+
+| 구분 | 물리적 흡착 | 화학적 흡착 |
+| :--- | :--- | :--- |
+| 결합력 | 반데르발스 힘 (약한 인력) | 전자 재배열 (공유/이온결합) |
+| 흡착열 | 작음 (~40 kJ/mol, 응축열 수준) | 큼 (150 kJ/mol 이상, 반응열 수준) |
+| 선택성/가역성 | 비선택적(다층), 가역적(재생 가능) | 선택적(단분자층), 비가역적 |
+
+- **흡착제 종류:** 일반 활성탄(비극성 BTEX), 첨착 활성탄(H2S·NH3 극성가스), 제올라이트(규칙적 미세기공, 고온·저분자 VOCs).
+- **파과곡선(Breakthrough Curve):** 출구농도가 배출허용기준에 도달하는 **파과점(Break Point)** 직전 교체·재생 필수. 곡선 기울기가 급할수록 흡착층 효율 우수.
+
+### 4. 결론 및 제언
+흡수·흡착 설비는 유입가스 온도·습도(고습 시 활성탄 효율 급감)에 민감하므로 전처리(제습·냉각)와 철저한 파과점 관리가 필수적이다. **"끝"**`,
+        keywordsMemo: '• 헨리법칙: P = H·C (난용성 기체, H 클수록 액상저항 지배)\n• 파과곡선: S자형, 기울기 급할수록 우수',
+        personalMemo: 'PSA(압력변동흡착) 원리 및 LFG/수소 정제 적용 사례 정리.',
+        references: '• 대구지방환경청, 『대기오염방지시설 설계실무편람(충진탑·활성탄 흡착탑)』'
+      },
+      {
+        id: 'pm25-spm',
+        category: '입자상 물질/집진기술',
+        title: '초미세먼지(PM2.5) 특성·생성',
+        standard: '1-2. 대기오염 현황 / 1-6. 광화학 반응',
+        freq: 6,
+        sessions: ['135회', '132회', '126회', '111회', '108회', '95회'],
+        recent: '135회',
+        status: '답안초안',
+        handwritingCount: 0,
+        related: ['배연탈질(SNCR/SCR)', '여과집진장치(Bag Filter)', '전기집진기(EP)'],
+        questions: [
+          { session: '135회', period: '1교시', type: '단답형(10점)', text: 'VOCs, NOx, O3, PM, SO2 등의 연관관계' },
+          { session: '132회', period: '2교시', type: '서술형(25점)', text: '초미세먼지 주의보 발령·해제기준 및 비상저감조치에 대하여 설명하시오.' },
+          { session: '126회', period: '1교시', type: '단답형(10점)', text: '미세먼지와 미세먼지 생성물질' },
+          { session: '111회', period: '2교시', type: '서술형(25점)', text: '입경 2.5㎛ 기준 미세입자·거대입자의 발생원·조성·환경영향을 비교 설명하시오.' },
+          { session: '108회', period: '3교시', type: '서술형(25점)', text: 'PM-2.5의 특성과 오염물질 상쇄비(Pollutant offset ratio)에 대해 설명하시오.' },
+          { session: '95회', period: '3교시', type: '서술형(25점)', text: 'PM2.5의 발생원, 주요성분, 주요영향 및 대기질 관리에서의 중요성에 대하여 설명하시오.' }
+        ],
+        answer: `### 1. 개요
+1) 초미세먼지(PM2.5)는 입경 2.5㎛ 이하의 미세입자로, 호흡기 깊숙이 폐포까지 침투하여 심혈관·호흡기 질환을 유발하며 시정장애의 주원인이다.
+2) 직접 배출되는 1차 미세먼지(FPM)보다 가스상 전구물질(NOx, SOx, NH3, VOCs)이 대기 중 반응·응축하여 생성되는 **2차 미세먼지(SPM)** 및 **응축성 미세먼지(CPM)**의 비중이 매우 높다.
+
+### 2. 여과성(FPM) vs 응축성(CPM) 및 2차 생성 메커니즘
+- **여과성 미세먼지(FPM):** 굴뚝 내 고체·액체 입자로 배출되어 EP·B/F에서 비교적 쉽게 제거됨.
+- **응축성 미세먼지(CPM):** 연소 시 기체상(SO2, SO3, NH3, VOCs)으로 배출되나 대기 방출 직후 냉각·응축되어 PM2.5로 전환됨.
+- **주요 화학성분:** 이온성분(황산염 SO4²⁻, 질산염 NO3⁻, 암모늄염 NH4⁺ 약 50~55%), 탄소성분(OC, EC 약 20~25%), 금속·토양성분.
+
+### 3. 초미세먼지 경보 발령기준 및 비상저감조치
+- **주의보:** 시간평균 75 ㎍/m³ 이상 2시간 지속 (해제: 35 ㎍/m³ 미만).
+- **경보:** 시간평균 150 ㎍/m³ 이상 2시간 지속 (해제: 75 ㎍/m³ 미만 시 주의보 전환).
+- **비상저감조치:** 공공차량 2부제, 5등급 경유차 운행제한, 석탄발전 상한제약(80% 출력), 대기배출사업장 가동률 조정.
+
+### 4. 결론 및 제언
+PM2.5 저감을 위해서는 1차 먼지 집진과 더불어 CPM·SPM의 전구물질인 NOx, SOx, VOCs, 암모니아(NH3)의 동시 통합 저감과 장거리 월경성 협력이 필수적이다. **"끝"**`,
+        keywordsMemo: '• 경보: 주의보 75(2h) / 경보 150(2h)\n• 2차 성분: 황산염·질산염·암모늄염 (이온 50% 이상)',
+        personalMemo: '138회 기출 "응축성 미세먼지(CPM)" 및 "시정장애(습도·성분별 영향)" 내용 연계.',
+        references: '• 국립환경과학원, 『PM2.5 주요 성분 및 권역별 초미세먼지 농도수준』\n• 환경부, 『미세먼지 관리 종합대책』'
+      },
+      {
+        id: 'desox',
+        category: '가스상 오염물질 제어',
+        title: '배연탈황 및 석유탈황',
+        standard: '6-3. 가스상 오염물질 저감기술',
+        freq: 5,
+        sessions: ['126회', '114회', '108회', '96회', '95회'],
+        recent: '126회',
+        status: '답안초안',
+        handwritingCount: 0,
+        related: ['배연탈질(SNCR/SCR)', '흡수 및 흡착'],
+        questions: [
+          { session: '126회', period: '4교시', type: '서술형(25점)', text: '중유 수소화 탈황법에 대하여 설명하시오.' },
+          { session: '114회', period: '1교시', type: '단답형(10점)', text: 'Semi-dry reactor(반건식 반응탑)' },
+          { session: '108회', period: '3교시', type: '서술형(25점)', text: '석유탈황 방법과 배연탈황 방법을 설명하시오.' },
+          { session: '96회', period: '1교시', type: '단답형(10점)', text: 'Rotary Atomizer Type Semi Dry Reactor' },
+          { session: '95회', period: '1교시', type: '단답형(10점)', text: 'Claus 공정' }
+        ],
+        answer: `### 1. 개요
+1) 황산화물(SOx)은 산성비와 2차 미세먼지(황산염)의 주요 원인물질로, 연소 전 연료 중 황을 제거하는 **원천탈황(석유탈황)**과 연소 후 배가스에서 제거하는 **배연탈황(FGD)**으로 구분된다.
+
+### 2. 석유탈황(수소화 탈황 및 Claus 공정)
+- **수소화 탈황법(HDS):** 고온·고압에서 원유에 수소를 첨가하고 촉매(Co-Mo/Al2O3) 반응시켜 유기황을 H2S로 전환 (\`R-S + H2 → R-H + H2S\`).
+- **Claus 공정:** 발생한 고농도 H2S를 부분 연소시켜 SO2를 만든 뒤 촉매상에서 반응시켜 원소 황(S)으로 회수 (\`2H2S + SO2 → 2H2O + 3S\`).
+
+### 3. 배연탈황 공법 비교 (습식 vs 반건식 vs 건식)
+
+| 구분 | 습식 석회석법 | 반건식 (SDR) | 건식법 |
+| :--- | :--- | :--- | :--- |
+| 효율 | 95% 이상 (최고) | 85 ~ 90% | 50 ~ 70% |
+| Ca/S 비 | 1.05 ~ 1.1 (경제적) | 1.3 ~ 1.8 | 2.0 이상 |
+| 폐수/백연 | 폐수처리·GGH 필요 | **폐수 없음, 백연 없음** | 폐수 없음 |
+| 적용처 | 대형 화력발전소 | 소각로, 중형 보일러 | 소형 연소로 |
+
+### 4. 결론 및 제언
+환경규제 강화에 대응하여 정유공정 Claus 테일가스 고순도 촉매 회수율 제고와 배연탈황 공정의 액기비·슬러리 pH 최적 제어가 필요하다. **"끝"**`,
+        keywordsMemo: '• Claus: 2H2S + SO2 → 2H2O + 3S\n• SDR: 소석회 슬러리 분무 → 현열 증발 건조 → 폐수 無',
+        personalMemo: 'IMO 선박 황산화물 규제(황함유량 0.5% 이하, 스크러버) 연계 정리.',
+        references: '• 강공언 외, 『대기오염방지기술』, 동화기술'
+      },
+      {
+        id: 'plume-special',
+        category: '대기기상/확산·모델링',
+        title: '연기 유동특수현상(다운워시 등)',
+        standard: '3-2. 대기확산 및 안정도',
+        freq: 5,
+        sessions: ['132회', '126회', '123회', '110회', '95회'],
+        recent: '132회',
+        status: '답안초안',
+        handwritingCount: 0,
+        related: ['대기확산 모델링 절차·입력자료', '역전층(침강·복사역전)'],
+        questions: [
+          { session: '132회', period: '2교시', type: '서술형(25점)', text: '연돌에서 배출된 연기의 이동확산 시 발생 가능한 유동특수현상들에 대하여 설명하시오.' },
+          { session: '126회', period: '1교시', type: '단답형(10점)', text: 'Fumigation, Building Down Draught & Down Wash' },
+          { session: '123회', period: '3교시', type: '서술형(25점)', text: '대기오염 축적과 관련된 연기현상에 대한 유동특수현상의 의미 및 기상 안정도에 따른 굴뚝의 연기 배출 모양에 관하여 설명하시오.' },
+          { session: '110회', period: '2교시', type: '서술형(25점)', text: '굴뚝 연기 상승과 다운워시 방지 설계기준을 설명하시오.' },
+          { session: '95회', period: '2교시', type: '서술형(25점)', text: 'Fumigation, Plume Impaction, Down draught/wash, Valley trapping에 대하여 설명하시오.' }
+        ],
+        answer: `### 1. 개요
+1) 굴뚝에서 배출된 연기는 대기안정도, 풍속, 주변 건물 및 지형 영향으로 정상 확산되지 못하고 지표면에 고농도로 축적되는 **유동특수현상**을 유발할 수 있다.
+
+### 2. 주요 유동특수현상 및 방지대책
+- **Fumigation(훈증형):** 야간 복사역전층이 일출 후 하부부터 파괴되면서 상층 연기가 지표로 급격히 하강하여 단시간 고농도 유발.
+- **Building Downwash / Downdraught:** 굴뚝 높이가 인접 건물 높이의 **2.5배 미만**일 때 건물 후류 와류에 의해 연기가 지표로 말려 내려오는 현상 (대책: 굴뚝 높이 2.5배 이상 상향).
+- **Stack-tip Downwash:** 굴뚝 배출속도(Vs)가 풍속(u)의 **1.5배 미만**일 때 굴뚝 끝단 저압부로 연기가 말려 내려오는 현상 (대책: 배출속도 증대).
+- **Plume Impaction & Valley Trapping:** 연기가 산악·구릉에 직접 충돌하거나 계곡 내 역전층 아래에 갇혀 축적되는 현상.
+
+### 3. 대기안정도별 굴뚝 연기 모양
+- **환상형(Looping):** 강불안정 / **원추형(Coning):** 중립 / **부채형(Fanning):** 안정(역전) / **지붕형(Lofting):** 상부 불안정·하부 안정(최적 확산) / **훈증형(Fumigation):** 상부 안정·하부 불안정(최악).
+
+### 4. 결론 및 제언
+굴뚝 설계 시 주변 건물 제원(BPIP)과 국지 지형을 사전 검토하여 2.5배 높이 기준 및 배출속도 기준을 준수해야 한다. **"끝"**`,
+        keywordsMemo: '• 건물 다운워시: Hs ≥ 2.5 H_b\n• 굴뚝끝단 다운워시: Vs ≥ 1.5 u\n• 최악: Fumigation / 최적: Lofting',
+        personalMemo: '5가지 연기 모양 도식 수기 연습 필수.',
+        references: '• 이종범, 『대기오염기상학』, 동화기술'
+      },
+      {
+        id: 'ieps-bat',
+        category: '법규/정책·환경영향평가',
+        title: '통합환경허가제도 및 BAT',
+        standard: '4-10. 통합환경관리(대기분야)',
+        freq: 5,
+        sessions: ['126회', '114회', '110회', '105회', '95회'],
+        recent: '126회',
+        status: '답안초안',
+        handwritingCount: 0,
+        related: ['대기확산 모델링 절차·입력자료', '온실가스 배출권거래제(할당·상쇄)'],
+        questions: [
+          { session: '126회', period: '3교시', type: '서술형(25점)', text: '최적가용기법(Best Available Techniques, BAT)의 개념과 적용범위, 선정기준 및 효과에 대하여 설명하시오.' },
+          { session: '114회', period: '2교시', type: '서술형(25점)', text: '통합환경허가제도상 최적가용기법(BAT) 고려사항에 대하여 설명하시오.' },
+          { session: '110회', period: '2교시', type: '서술형(25점)', text: '통합환경관리제도 정의, 환경관리방식 전환 사유, 기대효과, 적용대상과 시행일정을 설명하시오.' },
+          { session: '105회', period: '3교시', type: '서술형(25점)', text: '최적가용기법(BAT) 기반 환경오염시설 통합관리제에 대해 설명하시오.' },
+          { session: '95회', period: '1교시', type: '단답형(10점)', text: 'BAT(Best Available Technology)와 MACT(Maximum Achievable Control Technology)' }
+        ],
+        answer: `### 1. 개요
+1) 통합환경관리제도는 기존 7개 법률·10여 종의 매체별(대기·수질·폐기물 등) 인허가를 사업장 단위로 통합하고, **최적가용기법(BAT)**을 기반으로 맞춤형 허가배출기준을 설정하는 선진 환경관리제도이다.
+2) 2027~2030 대기관리기술사 출제기준에 \`4-10. 통합환경관리(대기분야)\`가 독립 세부항목으로 신설되어 중요성이 더욱 커졌다.
+
+### 2. 최적가용기법(BAT)의 개념 및 선정기준
+- **개념:** 환경오염물질 배출을 가장 효과적으로 줄일 수 있고 기술적·경제적으로 적용 가능한 관리기법군(공정관리·방지시설·운영관리 포함).
+- **선정기준:** ① 오염물질 저감효과, ② 기술적 실현가능성, ③ 경제적 타당성, ④ 에너지·자원 효율성 및 타 매체 전이 방지.
+
+### 3. 허가배출기준 설정 및 주기적 검토(5~8년)
+- 업종별 BAT 기준서(BREF)의 **최대배출기준** 범위 내에서 대기확산 모델링을 통해 주변 환경영향(배경농도 + 가중농도)을 평가하여 사업장별 맞춤형 **허가배출기준**을 부여한다.
+
+### 4. 결론 및 제언
+통합환경관리제도의 성공적 정착을 위해 업종별 BAT 기준서의 지속적 현행화와 중소·중견 사업장에 대한 기술지원 및 자율관리 인센티브 확대가 필요하다. **"끝"**`,
+        keywordsMemo: '• 2027 출제기준 신설항목: 4-10. 통합환경관리(대기분야)\n• BAT → BREF → 최대배출기준 → 모델링(환경영향) → 허가배출기준',
+        personalMemo: '138회 기출 "건강영향평가 vs 통합허가제도 배경·가중농도 산정 비교" 내용 추가 보완.',
+        references: '• 환경부, 『통합환경관리제도 해설서 및 업종별 BAT 기준서(BREF)』'
+      },
+      {
+        id: 'voc-rto-rco',
+        category: '악취/VOCs 제어',
+        title: 'VOCs/악취 산화처리(RTO/RCO)',
+        standard: '6-6. 악취, VOCs 및 HAPs 등 저감기술',
+        freq: 5,
+        sessions: ['132회', '114회', '99회', '96회', '93회'],
+        recent: '132회',
+        status: '답안초안',
+        handwritingCount: 0,
+        related: ['흡수 및 흡착', '배연탈질(SNCR/SCR)'],
+        questions: [
+          { session: '132회', period: '2교시', type: '서술형(25점)', text: 'VOC 및 악취민원이 지속적으로 발생되는 사업장에서 제어기술 선택 시 고려사항과 적용 가능한 RTO, RCO를 비교하여 설명하시오.' },
+          { session: '114회', period: '1교시', type: '단답형(10점)', text: '축열식소각설비(RTO)' },
+          { session: '99회', period: '2교시', type: '서술형(25점)', text: 'VOCs 처리방식에서 RTO 연소공정의 Damper 방식과 Rotary Wing 방식에 대하여 설명하시오.' },
+          { session: '96회', period: '1교시', type: '단답형(10점)', text: 'RCO(Regenerative Catalytic Oxidizer) 원리 및 촉매독' },
+          { session: '93회', period: '2교시', type: '서술형(25점)', text: 'Thermal Incineration(직접연소법)에 대하여 설명하시오.' }
+        ],
+        answer: `### 1. 개요
+1) 도장·화학·폐기물 처리시설 등에서 발생하는 VOCs와 복합악취는 주민 민원 및 광화학 오존 생성의 주원인이다.
+2) 배출가스의 농도·풍량·촉매독 유무에 따라 **DTO(직접연소), RTO(축열연소), RCO(축열촉매연소)** 중 최적 산화처리 기술을 선정해야 한다.
+
+### 2. DTO vs RTO vs RCO 비교
+
+| 구분 | DTO (직접연소) | RTO (축열연소) | RCO (축열촉매연소) |
+| :--- | :--- | :--- | :--- |
+| 운전온도 | 750 ~ 850℃ | 750 ~ 850℃ | **300 ~ 350℃ (저온)** |
+| 열회수율 | 낮음 | **95% 이상** (세라믹 축열재) | **95% 이상** (축열재+촉매) |
+| 처리효율 | 99% 이상 | 98 ~ 99% 이상 | 95% 이상 |
+| 적용가스 | 고농도·소풍량 | 대풍량·중농도 | 대풍량·저농도(**촉매독 無**) |
+| 장·단점 | 조작 간단 / 연료비·NOx 과다 | 장수명·고효율 / 부지 큼 | 연료비·NOx 절감 / 촉매교체 고가 |
+
+### 3. 제어기술 선택 시 고려사항 및 안전대책
+- **고려사항:** 가스 유량·농도 변동, 발열량, 할로겐·황·실리콘 등 **촉매독** 및 부식성 가스 함유 여부, 화재·폭발 위험성(LEL 25% 이하 유지).
+- **Damper vs Rotary Wing:** Rotary Wing 방식은 압력 맥동이 적고 설치면적이 작으나 실링(Sealing) 유지관리가 중요.
+
+### 4. 결론 및 제언
+저농도·대풍량 VOCs는 활성탄 허니컴(CHF) 농축 후 소형 RCO/RTO로 연계 처리하는 하이브리드 공법을 통해 에너지 비용과 온실가스를 대폭 절감할 수 있다. **"끝"**`,
+        keywordsMemo: '• 온도: DTO/RTO(750~850℃) vs RCO(300~350℃)\n• 열회수율: RTO/RCO 95% 이상\n• 안전: 유입농도 LEL 25% 이하 유지',
+        personalMemo: '촉매독 물질(S, Cl, Si, P, 중금속) 전처리 방안 보완.',
+        references: '• 한국환경공단, 『촉매산화(연소)방식의 탈취 장치 분류』\n• 호남권 중대산업사고 예방센터, 『VOC 처리설비의 안전』'
+      },
+      {
+        id: 'dioxin',
+        category: '실내공기질/유해물질',
+        title: '다이옥신 생성·저감·분석',
+        standard: '6-5. 연소장치 및 관리 / 6-6. HAPs 저감',
+        freq: 5,
+        sessions: ['117회', '114회', '111회', '92회'],
+        recent: '117회',
+        status: '기출정리',
+        handwritingCount: 0,
+        related: ['여과집진장치(Bag Filter)', '배연탈질(SNCR/SCR)'],
+        questions: [
+          { session: '117회', period: '3교시', type: '서술형(25점)', text: 'Dioxin의 대기 중 거동과 토양에서의 침적과정 및 발생원·물리화학적 특성에 대하여 설명하시오.' },
+          { session: '114회', period: '1교시', type: '단답형(10점)', text: 'PCDD, PCDF, PCB 구조식' },
+          { session: '114회', period: '2교시', type: '서술형(25점)', text: '활성탄에 의한 다이옥신(Dioxin)의 제거원리를 설명하시오.' },
+          { session: '111회', period: '4교시', type: '서술형(25점)', text: '폐기물 소각 연소공정 다이옥신류 생성과정·저감·채취·분석방법에 대하여 설명하시오.' },
+          { session: '92회', period: '3교시', type: '서술형(25점)', text: '폐기물 소각시설에서 다이옥신 형성을 줄이기 위하여 2차 연소실, 열교환기, 방지시설에서의 온도관리 방안에 대하여 설명하시오.' }
+        ],
+        answer: `### 1. 개요
+1) 다이옥신류(PCDD/Fs)는 폐기물 소각공정 등에서 비의도적으로 생성되는 대표적인 잔류성유기오염물질(POPs)로, 2,3,7,8-TCDD를 기준(TEF=1)으로 17종 치환이성체의 **독성등가환산농도(TEQ)**로 규제한다.
+
+### 2. 생성 메커니즘 (De Novo Synthesis)
+- **신생합성(De Novo Synthesis):** \`비산재(유기탄소) + 중금속 촉매(Cu, Fe) + HCl + O2 + 온도(250~400℃) + 체류시간 → PCDD/Fs\`
+- 소각로 후단 보일러·방지시설의 저온 영역(250~400℃)에서 비산재 표면 촉매반응으로 재합성되는 비중이 가장 크다.
+
+### 3. 단계별 온도관리 및 저감대책
+- **2차 연소실:** 완전연소 3T 준수(온도 **850℃ 이상**, 체류시간 **2초 이상**, 난류 혼합 및 적정 O2 6~10%).
+- **열교환기(냉각):** 250~400℃ 재합성 온도구간을 **급속냉각(Quenching)**하여 체류시간 최소화.
+- **방지시설:** 백필터 전단 **분말활성탄(PAC) 분사** 후 200℃ 이하 저온 운전 및 촉매산화(SCR 촉매 동시 분해).
+
+### 4. 결론 및 제언
+다이옥신 저감은 연소 3T, 급냉, 활성탄 흡착·여과의 다단계 제어와 더불어 비산재의 철저한 이월 방지가 핵심이다. **"끝"**`,
+        keywordsMemo: '• De Novo 온도: 250~400℃ (중금속 Cu, Fe 촉매)\n• 완전연소 3T: 850℃ 이상, 2초 이상\n• TEQ = ∑(실측농도 × TEF)',
+        personalMemo: '고분해능 가스크로마토그래피/질량분석기(HRGC/HRMS) 분석 절차 정리.',
+        references: '• 식품의약품안전청, 『다이옥신류』\n• 환경부, 『잔류성오염물질 관리법』'
+      },
+      {
+        id: 'inversion',
+        category: '대기기상/확산·모델링',
+        title: '역전층(침강·복사역전)',
+        standard: '3-2. 대기확산 및 안정도',
+        freq: 4,
+        sessions: ['135회', '117회', '111회', '102회'],
+        recent: '135회',
+        status: '기출정리',
+        handwritingCount: 0,
+        related: ['대기확산 모델링 절차·입력자료', '연기 유동특수현상(다운워시 등)', '도시열섬현상 및 바람길'],
+        questions: [
+          { session: '135회', period: '1교시', type: '단답형(10점)', text: '침강역전' },
+          { session: '117회', period: '2교시', type: '서술형(25점)', text: '역전층에 대하여 정의하고 침강역전과 복사역전의 형성과정을 온도-고도 그래프로 도시하여 설명하시오.' },
+          { session: '111회', period: '1교시', type: '단답형(10점)', text: '역전층(침강역전과 복사역전)' },
+          { session: '102회', period: '3교시', type: '서술형(25점)', text: '대류권에서 역전층(Inversion Layer) 및 대기오염 확산 영향에 대하여 설명하시오.' }
+        ],
+        answer: `### 1. 개요
+1) 역전층(Inversion Layer)은 고도가 높아질수록 기온이 하강하는 정상 기온분포와 달리, 상층 기온이 하층보다 높아지는 **초안정 대기층**을 말한다.
+2) 수직 혼합(대류)을 강력하게 억제하여 대기오염물질을 지표 부근에 축적시키며 고농도 스모그·미세먼지 사건의 직접적 원인이 된다.
+
+### 2. 복사역전 vs 침강역전 비교
+
+| 구분 | 복사역전 (Radiation Inversion) | 침강역전 (Subsidence Inversion) |
+| :--- | :--- | :--- |
+| 발생원인 | 맑고 바람 없는 야간 지표면의 복사냉각 | 고기압 권역 상층 공기의 하강·단열압축 승온 |
+| 형성고도 | 지표면 ~ 수백 m (접지역전) | 상공 500 ~ 2,000 m (상층역전) |
+| 지속시간 | 야간~새벽 (일출 후 파괴 → Fumigation 유발) | 수일~수주간 광범위 지역 장기간 지속 |
+| 오염영향 | 도심 야간·아침 국지적 고농도 | 대규모·장기 고농도 미세먼지·스모그 유발 |
+
+### 3. 결론 및 제언
+역전층 형성 시 혼합고(PBL) 급감으로 대기환경용량이 축소되므로, 기상 예보와 연계한 선제적 비상저감조치 및 배출량 탄력 관리가 필요하다. **"끝"**`,
+        keywordsMemo: '• 복사역전: 야간 복사냉각, 접지, 일출 후 Fumigation\n• 침강역전: 고기압 단열압축, 상층, 광범위·장기 지속',
+        personalMemo: '온도-고도 그래프(건조단열감률 Γd vs 실제감률 Γ) 수기 작도 연습.',
+        references: '• 이종범, 『대기오염기상학』, 동화기술'
+      },
+      {
+        id: 'uhi-windroad',
+        category: '대기기상/확산·모델링',
+        title: '도시열섬현상 및 바람길',
+        standard: '3-4. 대기환경영향평가',
+        freq: 4,
+        sessions: ['129회', '108회', '95회'],
+        recent: '129회',
+        status: '기출정리',
+        handwritingCount: 0,
+        related: ['역전층(침강·복사역전)', '대기확산 모델링 절차·입력자료'],
+        questions: [
+          { session: '129회', period: '1교시', type: '단답형(10점)', text: '바람길 및 그린커튼' },
+          { session: '129회', period: '3교시', type: '서술형(25점)', text: '도시열섬현상의 발생원인과 개선방안에 대하여 설명하시오.' },
+          { session: '108회', period: '2교시', type: '서술형(25점)', text: '도시열섬현상(Urban heat island)의 발생원인, 문제점과 개선방안에 대하여 설명하시오.' },
+          { session: '95회', period: '3교시', type: '서술형(25점)', text: '열섬(Heat island) 형성 요인을 지표면 열수지 측면에서 설명하시오.' }
+        ],
+        answer: `### 1. 개요
+1) 도시열섬현상(UHI)은 대도시의 과도한 인공열 방출과 지표면 피복 변화로 도심 기온이 주변 교외보다 높아지는 현상으로, 도시 상공에 오염물질 지붕(Dust Dome)을 형성해 대기질을 악화시킨다.
+
+### 2. 발생원인 및 문제점
+- **원인:** ① 고층건물 밀집에 따른 병풍효과·거칠기 길이 증가로 바람길 차단, ② 인공열(냉난방·자동차) 증가, ③ 아스팔트·콘크리트 열축적 및 증발잠열 감소.
+- **문제점:** 도심 대기오염 가중, 하절기 열대야·냉방 전력 악순환, 동절기 복사역전 결합 시 스모그 심화.
+
+### 3. 개선대책 (바람길 · 그린커튼)
+- **바람길(Wind Road):** 1년 이상 주풍향 조사 후 건물·도로 배치, 고층건물 필로티 확보, 하천·녹지축 연계로 외곽 전원풍 유입.
+- **그린커튼(Green Curtain):** 건물 창가 덩굴식물 식재로 태양 복사열 차단, 증산 냉각, 실내 전력 절감 및 미세먼지 차단.
+
+### 4. 결론 및 제언
+도시계획 및 환경영향평가 단계부터 바람길 분석과 그린인프라 도입을 의무화하여 열섬현상을 근본적으로 완화해야 한다. **"끝"**`,
+        keywordsMemo: '• 열수지 원인: 인공열↑, 증발잠열↓, 알베도 변화, 거칠기 길이↑\n• 대책: 바람길(화이트 네트워크), 그린커튼, 옥상녹화',
+        personalMemo: '신도시 3대 네트워크(그린·블루·화이트) 개념 연계.',
+        references: '• 이종범, 『대기오염기상학』, 동화기술'
+      }
+    ];
+
+    // =========================================================================
+    // 2. 상태 관리 및 LocalStorage 연동
+    // =========================================================================
+    const STORAGE_KEY_TOPICS = 'air_pe_obsidian_topics_v1';
+    const STORAGE_KEY_SYNC = 'air_pe_github_sync_config_v1';
+
+    let topics = [];
+    let currentTopicId = null;
+    let editorMode = 'read'; // 'read' | 'edit'
+    let isGridMode = false;
+
+    function loadTopics() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_TOPICS);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            topics = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load topics from localStorage:', e);
+      }
+      topics = JSON.parse(JSON.stringify(DEFAULT_TOPICS));
+      saveTopics();
+    }
+
+    function saveTopics() {
+      try {
+        localStorage.setItem(STORAGE_KEY_TOPICS, JSON.stringify(topics));
+      } catch (e) {
+        showToast('로컬 저장소 용량 초과로 저장에 실패했습니다.', 'error');
+      }
+    }
+
+    function getDefaultSyncConfig() {
+      let owner = 'BigRich999';
+      let repo = 'air-pe-study';
+      // GitHub Pages 호스팅 환경 자동 감지
+      if (window.location.hostname.endsWith('.github.io')) {
+        owner = window.location.hostname.split('.')[0];
+        const pathParts = window.location.pathname.split('/').filter(Boolean);
+        if (pathParts.length > 0) repo = pathParts[0];
+      }
+      return { owner, repo, branch: 'main', path: '', autoSync: false };
+    }
+
+    function loadSyncConfig() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_SYNC);
+        if (saved) return { ...getDefaultSyncConfig(), ...JSON.parse(saved) };
+      } catch (e) {}
+      return getDefaultSyncConfig();
+    }
+
+    function saveSyncConfig(cfg) {
+      localStorage.setItem(STORAGE_KEY_SYNC, JSON.stringify(cfg));
+    }
+
+    // =========================================================================
+    // 3. 옵시디언 YAML + Markdown 파서 & 생성기 (핵심 엔진)
+    // =========================================================================
+    function parseObsidianMarkdown(mdText, fileName = '') {
+      const normalized = mdText.replace(/\r\n/g, '\n');
+      let meta = {};
+      let body = normalized;
+
+      // 1) YAML Frontmatter 파싱
+      const fmMatch = normalized.match(/^---\n([\s\S]*?)\n---\n?/);
+      if (fmMatch) {
+        const yamlStr = fmMatch[1];
+        body = normalized.slice(fmMatch[0].length);
+        const lines = yamlStr.split('\n');
+        let currentArrayKey = null;
+
+        lines.forEach(line => {
+          const arrayItem = line.match(/^\s*-\s+(.*)$/);
+          if (arrayItem && currentArrayKey) {
+            let val = arrayItem[1].trim().replace(/^["']|["']$/g, '').replace(/\[\[|\]\]/g, '');
+            if (val) meta[currentArrayKey].push(val);
+            return;
+          }
+          const kv = line.match(/^([^:]+):\s*(.*)$/);
+          if (kv) {
+            const key = kv[1].trim();
+            let val = kv[2].trim().replace(/#.*$/, '').trim();
+            currentArrayKey = null;
+
+            if (val === '') {
+              meta[key] = [];
+              currentArrayKey = key;
+            } else if (val.startsWith('[') && val.endsWith(']')) {
+              meta[key] = val.slice(1, -1).split(',').map(s => s.trim().replace(/^["']|["']$/g, '').replace(/\[\[|\]\]/g, '')).filter(Boolean);
+            } else {
+              meta[key] = val.replace(/^["']|["']$/g, '');
+            }
+          }
+        });
+      }
+
+      const title = meta['중분류'] || fileName.replace(/\.md$/i, '') || '제목 없는 노트';
+      const category = meta['대분류'] || '미분류';
+      const standard = meta['출제기준_2027'] || '';
+      const status = meta['학습상태'] || '답안초안';
+      const handwritingCount = parseInt(meta['수기작성횟수'], 10) || 0;
+      const related = Array.isArray(meta['연계주제']) ? meta['연계주제'] : [];
+
+      // 2) 섹션 분리 (## 1., ## 2., ## 3., ## 4.)
+      const getSection = (headerRegex) => {
+        const idx = body.search(headerRegex);
+        if (idx === -1) return '';
+        const after = body.slice(idx);
+        const firstNewline = after.indexOf('\n');
+        if (firstNewline === -1) return '';
+        const contentStart = after.slice(firstNewline + 1);
+        const nextSec = contentStart.search(/\n##\s+\d+\./);
+        return (nextSec === -1 ? contentStart : contentStart.slice(0, nextSec)).trim();
+      };
+
+      const sec1 = getSection(/##\s*1\.\s*실제\s*기출문항/);
+      const sec2 = getSection(/##\s*2\.\s*중분류\s*통합\s*답안지/);
+      const sec3 = getSection(/##\s*3\.\s*수기\s*작성/);
+      const sec4 = getSection(/##\s*4\.\s*참고문헌/);
+
+      // 3) 섹션 1에서 마크다운 테이블 행 추출
+      const questions = [];
+      if (sec1) {
+        const rows = sec1.split('\n').filter(l => l.trim().startsWith('|'));
+        rows.forEach((row, i) => {
+          if (i < 2) return; // 헤더 & 구분선 스킵
+          const cols = row.split('|').slice(1, -1).map(c => c.trim());
+          if (cols.length >= 4 && cols[3]) {
+            questions.push({
+              session: cols[0] || '',
+              period: cols[1] || '',
+              type: cols[2] || '서술형(25점)',
+              text: cols[3]
+            });
+          }
+        });
+      }
+
+      // 4) 출제회차 및 출제횟수 계산
+      let sessions = Array.isArray(meta['출제회차']) ? meta['출제회차'] : [];
+      if (sessions.length === 0 && questions.length > 0) {
+        sessions = [...new Set(questions.map(q => q.session).filter(Boolean))];
+      }
+      const freq = parseInt(meta['출제횟수'], 10) || questions.length || sessions.length || 1;
+      const recent = meta['최근출제'] || sessions[0] || '';
+
+      // 5) 섹션 2 (콜아웃 안내문 제거 후 순수 답안)
+      let answer = sec2 ? sec2.replace(/^>\s*\[!tip\][\s\S]*?(?=\n###|\n\n|$)/i, '').trim() : body.trim();
+      answer = answer.replace(/^---\s*$/gm, '').trim();
+
+      // 6) 섹션 3 (수기 노트 분리)
+      let keywordsMemo = '';
+      let personalMemo = '';
+      if (sec3) {
+        const memoSplit = sec3.split(/###\s*✍️\s*개인\s*보완\s*메모/);
+        keywordsMemo = memoSplit[0].replace(/^>\s*\[!abstract\].*\n?/i, '').replace(/^>\s?/gm, '').trim();
+        if (memoSplit[1]) {
+          personalMemo = memoSplit[1].split(/###\s*📸/)[0].trim();
+        }
+      }
+
+      // 7) 섹션 4 (참고문헌)
+      const references = sec4 ? sec4.replace(/^-\s*\*\*연계 중분류:\*\*.*$/gm, '').trim() : '';
+
+      return {
+        id: 'md_' + title.replace(/[^a-zA-Z0-9가-힣]/g, '_'),
+        category,
+        title,
+        standard,
+        freq,
+        sessions,
+        recent,
+        status,
+        handwritingCount,
+        related,
+        questions,
+        answer,
+        keywordsMemo,
+        personalMemo,
+        references
+      };
+    }
+
+    function generateObsidianMarkdown(t) {
+      const shortCount = t.questions.filter(q => q.type.includes('단답')).length;
+      const essayCount = t.questions.length - shortCount;
+      const relatedYaml = t.related.length > 0
+        ? t.related.map(r => `  - "[[${r}]]"`).join('\n')
+        : '  - "[[]]"';
+
+      const qRows = t.questions.length > 0
+        ? t.questions.map(q => `| ${q.session} | ${q.period} | ${q.type} | ${q.text} | [x] |`).join('\n')
+        : '| - | - | - | 기출문항을 추가하세요 | [ ] |';
+
+      const kwLines = (t.keywordsMemo || '- 필수 도식 및 암기 키워드를 입력하세요.').split('\n').map(l => `> ${l}`).join('\n');
+
+      return `---
+대분류: ${t.category}
+중분류: ${t.title}
+출제기준_2027: ${t.standard || ''}
+출제횟수: ${t.freq}
+단답형_수: ${shortCount}
+서술형_수: ${essayCount}
+출제회차: [${t.sessions.join(', ')}]
+최근출제: ${t.recent || ''}
+학습상태: ${t.status}
+수기작성횟수: ${t.handwritingCount}
+연계주제:
+${relatedYaml}
+tags:
+  - 대기관리기술사
+---
+
+# ${t.title} (총 ${t.freq}회 출제)
+
+## 1. 실제 기출문항 아카이브
+> [!info] 출제 경향 요약
+> - **출제 이력:** ${t.sessions.join(', ') || '미기재'}
+
+| 회차 | 교시 | 유형 | 기출문항 원문 | 반영여부 |
+| :---: | :---: | :---: | :--- | :---: |
+${qRows}
+
+---
+
+## 2. 중분류 통합 답안지 (합격자 양식)
+${t.answer || '### 1. 개요\n- 내용을 작성하세요.'}
+
+---
+
+## 3. 수기 작성 & 암기 노트
+> [!abstract] 수기 답안지 필수 도식 · 암기 두문자
+${kwLines}
+
+### ✍️ 개인 보완 메모 및 최신 동향 추가
+${t.personalMemo || '- 보완 메모를 입력하세요.'}
+
+### 📸 수기 답안 연습 기록
+- [ ] 1회독 수기 작성 (날짜: )
+- [ ] 2회독 시간 내 작성 (날짜: / 소요시간: 분)
+
+---
+
+## 4. 참고문헌 및 연계 링크
+${t.references || '- 참고문헌을 입력하세요.'}
+- **연계 중분류:** ${t.related.map(r => `[[${r}]]`).join(' · ')}
+`;
+    }
+
+    function mergeParsedTopics(parsedList) {
+      let updatedCount = 0;
+      let addedCount = 0;
+
+      parsedList.forEach(item => {
+        const existingIdx = topics.findIndex(t => t.title.trim() === item.title.trim());
+        if (existingIdx !== -1) {
+          // 기존 항목 업데이트 (id 유지)
+          topics[existingIdx] = { ...topics[existingIdx], ...item, id: topics[existingIdx].id };
+          updatedCount++;
+        } else {
+          topics.push(item);
+          addedCount++;
+        }
+      });
+
+      saveTopics();
+      populateCategoryFilter();
+      renderSidebar();
+      if (currentTopicId) selectTopic(currentTopicId);
+      return { updatedCount, addedCount, total: parsedList.length };
+    }
+
+    // =========================================================================
+    // 4. GitHub 저장소 실시간 자동 동기화 & 로컬 볼트 폴더 불러오기
+    // =========================================================================
+    async function syncFromGitHub(silent = false) {
+      const cfg = loadSyncConfig();
+      const badge = document.getElementById('sync-status-badge');
+      const progressBox = document.getElementById('sync-progress-box');
+      const btn = document.getElementById('btn-run-sync');
+
+      if (!cfg.owner || !cfg.repo) {
+        if (!silent) showToast('GitHub 사용자명과 저장소 이름을 입력하세요.', 'error');
+        return;
+      }
+
+      badge.textContent = '🔄 GitHub 동기화 중...';
+      badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40';
+      if (progressBox) {
+        progressBox.classList.remove('hidden');
+        progressBox.textContent = `1/2. 저장소 파일 목록 조회 중 (${cfg.owner}/${cfg.repo})...`;
+      }
+      if (btn) btn.disabled = true;
+
+      try {
+        const treeUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/git/trees/${encodeURIComponent(cfg.branch)}?recursive=1`;
+        const treeRes = await fetch(treeUrl);
+        if (!treeRes.ok) throw new Error(`GitHub API 오류 (${treeRes.status}): Public 저장소 및 브랜치명을 확인하세요.`);
+        const treeData = await treeRes.json();
+
+        const prefix = cfg.path ? cfg.path.replace(/^\/+|\/+$/g, '') + '/' : '';
+        const mdFiles = (treeData.tree || []).filter(item => {
+          if (item.type !== 'blob' || !item.path.endsWith('.md')) return false;
+          if (prefix && !item.path.startsWith(prefix)) return false;
+          const lower = item.path.toLowerCase();
+          if (lower.endsWith('readme.md') || lower.includes('_templates/') || lower.includes('00_대시보드_moc.md')) return false;
+          return true;
+        });
+
+        if (mdFiles.length === 0) {
+          badge.textContent = 'GitHub 연동됨 (신규 .md 없음)';
+          badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-700 text-slate-200 border border-slate-600';
+          if (progressBox) progressBox.textContent = '지정된 경로에서 동기화할 옵시디언 .md 파일을 찾지 못했습니다.';
+          if (!silent) showToast('저장소에 동기화할 .md 노트가 없습니다.', 'info');
+          return;
+        }
+
+        if (progressBox) progressBox.textContent = `2/2. 총 ${mdFiles.length}개의 옵시디언 노트 불러오는 중...`;
+
+        const parsedList = [];
+        const ts = Date.now();
+        await Promise.all(mdFiles.map(async file => {
+          const encodedPath = file.path.split('/').map(encodeURIComponent).join('/');
+          const rawUrl = `https://raw.githubusercontent.com/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/${encodeURIComponent(cfg.branch)}/${encodedPath}?t=${ts}`;
+          const res = await fetch(rawUrl);
+          if (res.ok) {
+            const text = await res.text();
+            const fileName = file.path.split('/').pop();
+            parsedList.push(parseObsidianMarkdown(text, fileName));
+          }
+        }));
+
+        const stats = mergeParsedTopics(parsedList);
+        badge.textContent = `✅ GitHub 동기화 완료 · ${stats.total}개 노트 반영`;
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40';
+        if (progressBox) progressBox.textContent = `완료! 총 ${stats.total}개 노트 반영 (업데이트 ${stats.updatedCount}개, 신규 추가 ${stats.addedCount}개)`;
+        showToast(`GitHub 동기화 완료! (${stats.total}개 노트 반영)`, 'success');
+      } catch (err) {
+        badge.textContent = '⚠️ GitHub 동기화 실패';
+        badge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-red-500/20 text-red-200 border border-red-400/40';
+        if (progressBox) progressBox.textContent = `오류: ${err.message}`;
+        if (!silent) showToast(err.message, 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function handleLocalFilesImport(event) {
+      const files = Array.from(event.target.files || []).filter(f => {
+        const name = f.name.toLowerCase();
+        const rel = (f.webkitRelativePath || '').toLowerCase();
+        return name.endsWith('.md') && name !== 'readme.md' && !rel.includes('_templates/') && !name.includes('00_대시보드_moc.md');
+      });
+
+      if (files.length === 0) {
+        showToast('불러올 수 있는 옵시디언 .md 파일이 없습니다.', 'info');
+        event.target.value = '';
+        return;
+      }
+
+      const parsedList = [];
+      for (const file of files) {
+        const text = await file.text();
+        parsedList.push(parseObsidianMarkdown(text, file.name));
+      }
+
+      const stats = mergeParsedTopics(parsedList);
+      const badge = document.getElementById('sync-status-badge');
+      badge.textContent = `📂 로컬 볼트 반영 · ${stats.total}개 노트`;
+      badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40';
+      showToast(`로컬 옵시디언 노트 ${stats.total}개 반영 완료! (신규 ${stats.addedCount}, 업데이트 ${stats.updatedCount})`, 'success');
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // 5. 경량 마크다운 → HTML 렌더러 (표, 제목, 리스트, 굵게, 인라인코드, 인용구)
+    // =========================================================================
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function formatInline(text) {
+      let s = escapeHtml(text);
+      s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+      return s;
+    }
+
+    function renderMarkdownToHtml(md) {
+      if (!md || !md.trim()) {
+        return '<p class="text-slate-400 italic">작성된 통합 답안지가 없습니다. 상단 [편집 모드]를 눌러 내용을 작성하세요.</p>';
+      }
+      const lines = md.replace(/\r\n/g, '\n').split('\n');
+      let html = '';
+      let inUl = false;
+      let inOl = false;
+      let inTable = false;
+      let tableRows = [];
+
+      const flushLists = () => {
+        if (inUl) { html += '</ul>'; inUl = false; }
+        if (inOl) { html += '</ol>'; inOl = false; }
+      };
+
+      const flushTable = () => {
+        if (!inTable) return;
+        html += '<div class="overflow-x-auto"><table>';
+        tableRows.forEach((row, idx) => {
+          if (idx === 1 && /^[\s|:-]+$/.test(row)) return;
+          const cells = row.split('|').slice(1, -1).map(c => c.trim());
+          const tag = idx === 0 ? 'th' : 'td';
+          html += '<tr>' + cells.map(c => `<${tag}>${formatInline(c)}</${tag}>`).join('') + '</tr>';
+        });
+        html += '</table></div>';
+        inTable = false;
+        tableRows = [];
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        // 테이블 처리
+        if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+          flushLists();
+          inTable = true;
+          tableRows.push(trimmed);
+          continue;
+        } else {
+          flushTable();
+        }
+
+        if (trimmed === '') {
+          flushLists();
+          continue;
+        }
+
+        if (trimmed.startsWith('#### ')) {
+          flushLists();
+          html += `<h4>${formatInline(trimmed.slice(5))}</h4>`;
+        } else if (trimmed.startsWith('### ')) {
+          flushLists();
+          html += `<h3>${formatInline(trimmed.slice(4))}</h3>`;
+        } else if (trimmed.startsWith('## ')) {
+          flushLists();
+          html += `<h3>${formatInline(trimmed.slice(3))}</h3>`;
+        } else if (trimmed.startsWith('> ')) {
+          flushLists();
+          html += `<blockquote>${formatInline(trimmed.slice(2))}</blockquote>`;
+        } else if (/^[-*]\s+/.test(trimmed)) {
+          if (inOl) { html += '</ol>'; inOl = false; }
+          if (!inUl) { html += '<ul>'; inUl = true; }
+          html += `<li>${formatInline(trimmed.replace(/^[-*]\s+/, ''))}</li>`;
+        } else if (/^\d+\.\s+/.test(trimmed)) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (!inOl) { html += '<ol>'; inOl = true; }
+          html += `<li>${formatInline(trimmed.replace(/^\d+\.\s+/, ''))}</li>`;
+        } else {
+          flushLists();
+          html += `<p>${formatInline(trimmed)}</p>`;
+        }
+      }
+      flushLists();
+      flushTable();
+      return html;
+    }
+
+    // =========================================================================
+    // 6. UI 렌더링 (사이드바 & 우측 워크스페이스)
+    // =========================================================================
+    function populateCategoryFilter() {
+      const sel = document.getElementById('filter-category');
+      const currentVal = sel.value;
+      const cats = [...new Set(topics.map(t => t.category))].sort();
+      sel.innerHTML = '<option value="ALL">전체 대분류</option>' +
+        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (cats.includes(currentVal)) sel.value = currentVal;
+    }
+
+    function getStatusBadgeClass(status) {
+      switch (status) {
+        case '암기완료': return 'bg-emerald-100 text-emerald-700';
+        case '수기연습': return 'bg-sky-100 text-sky-700';
+        case '답안초안': return 'bg-indigo-100 text-indigo-700';
+        case '기출정리': return 'bg-amber-100 text-amber-800';
+        default: return 'bg-slate-100 text-slate-500';
+      }
+    }
+
+    function renderSidebar() {
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const cat = document.getElementById('filter-category').value;
+      const st = document.getElementById('filter-status').value;
+      const sort = document.getElementById('sort-by').value;
+
+      let list = topics.filter(t => {
+        if (cat !== 'ALL' && t.category !== cat) return false;
+        if (st !== 'ALL' && t.status !== st) return false;
+        if (!q) return true;
+        return t.title.toLowerCase().includes(q) ||
+          t.category.toLowerCase().includes(q) ||
+          t.sessions.some(s => s.toLowerCase().includes(q)) ||
+          t.questions.some(item => item.text.toLowerCase().includes(q));
+      });
+
+      if (sort === 'freq-desc') list.sort((a, b) => b.freq - a.freq);
+      else if (sort === 'recent-desc') list.sort((a, b) => (parseInt(b.recent) || 0) - (parseInt(a.recent) || 0));
+      else list.sort((a, b) => a.title.localeCompare(b.title, 'ko'));
+
+      document.getElementById('sidebar-count').textContent = list.length;
+      document.getElementById('sidebar-q-count').textContent = topics.reduce((sum, t) => sum + t.questions.length, 0);
+
+      const container = document.getElementById('topic-list');
+      if (list.length === 0) {
+        container.innerHTML = '<div class="text-center py-8 text-xs text-slate-400">검색 결과가 없습니다.</div>';
+        return;
+      }
+
+      container.innerHTML = list.map(t => {
+        const active = t.id === currentTopicId;
+        const isHot = t.freq >= 7;
+        return `
+          <div onclick="selectTopic('${t.id}')" class="p-2.5 rounded-lg border cursor-pointer transition ${active ? 'bg-navy text-white border-navy shadow-sm' : 'bg-white hover:bg-slate-50 border-slate-200 text-slate-800'}">
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+              <span class="text-[10px] font-medium truncate ${active ? 'text-slate-300' : 'text-slate-500'}">${escapeHtml(t.category)}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${active ? 'bg-white/20 text-white' : (isHot ? 'bg-amber-100 text-hotAmber' : 'bg-sky-100 text-accentBlue')}">
+                ${isHot ? '🔥 ' : ''}${t.freq}회
+              </span>
+            </div>
+            <div class="text-xs font-bold leading-snug mb-1.5">${escapeHtml(t.title)}</div>
+            <div class="flex items-center justify-between text-[10px]">
+              <span class="px-1.5 py-0.5 rounded font-semibold ${active ? 'bg-white/15 text-slate-100' : getStatusBadgeClass(t.status)}">${escapeHtml(t.status)}</span>
+              <span class="${active ? 'text-slate-300' : 'text-slate-400'}">문항 ${t.questions.length} · 수기 ${t.handwritingCount}회</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectTopic(id) {
+      const t = topics.find(x => x.id === id) || topics[0];
+      if (!t) return;
+      currentTopicId = t.id;
+      renderSidebar();
+
+      document.getElementById('ws-category').textContent = t.category;
+      document.getElementById('ws-standard').textContent = t.standard || '출제기준 미지정';
+      document.getElementById('ws-freq-badge').textContent = `${t.freq >= 7 ? '🔥 ' : ''}총 ${t.freq}회 출제`;
+      document.getElementById('ws-title').textContent = t.title;
+      document.getElementById('ws-status-select').value = t.status;
+      document.getElementById('ws-handwriting-count').textContent = t.handwritingCount;
+
+      document.getElementById('ws-sessions').innerHTML = (t.sessions || []).map(s =>
+        `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-700 font-mono text-[11px]">${escapeHtml(s)}</span>`
+      ).join('') || '<span class="text-slate-400">-</span>';
+
+      // 연계주제 위키링크 칩
+      const chipsEl = document.getElementById('ws-related-chips');
+      if (t.related && t.related.length > 0) {
+        chipsEl.innerHTML = t.related.map(rTitle => {
+          const target = topics.find(x => x.title.trim() === rTitle.trim());
+          if (target) {
+            return `<button onclick="selectTopic('${target.id}')" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-accentBlue border border-sky-200 hover:bg-accentBlue hover:text-white transition">[[${escapeHtml(rTitle)}]]</button>`;
+          }
+          return `<span class="px-2 py-0.5 rounded-full text-[11px] bg-slate-100 text-slate-500 border border-slate-200">[[${escapeHtml(rTitle)}]]</span>`;
+        }).join('');
+      } else {
+        chipsEl.innerHTML = '<span class="text-xs text-slate-400">연계된 주제가 없습니다.</span>';
+      }
+
+      // 기출문항 테이블
+      renderQuestionsTable(t);
+
+      // 답안지 렌더링 및 에디터 동기화
+      document.getElementById('ws-answer-textarea').value = t.answer || '';
+      document.getElementById('ws-answer-read').innerHTML = renderMarkdownToHtml(t.answer);
+
+      // 수기 노트 및 참고문헌
+      document.getElementById('ws-keywords-memo').value = t.keywordsMemo || '';
+      document.getElementById('ws-personal-memo').value = t.personalMemo || '';
+      document.getElementById('ws-references').value = t.references || '';
+    }
+
+    function renderQuestionsTable(t) {
+      const tbody = document.getElementById('ws-questions-tbody');
+      if (!t.questions || t.questions.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-slate-400">등록된 기출문항이 없습니다. 우측 상단 [+ 기출문항 추가]를 눌러 추가하세요.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = t.questions.map((q, idx) => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5 text-center font-mono font-semibold text-navy whitespace-nowrap">${escapeHtml(q.session)}</td>
+          <td class="p-2.5 text-center text-slate-600 whitespace-nowrap">${escapeHtml(q.period)}</td>
+          <td class="p-2.5 text-center whitespace-nowrap">
+            <span class="px-1.5 py-0.5 rounded text-[11px] font-medium ${q.type.includes('단답') ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-sky-50 text-sky-800 border border-sky-200'}">${escapeHtml(q.type)}</span>
+          </td>
+          <td class="p-2.5 text-slate-800 leading-relaxed">${escapeHtml(q.text)}</td>
+          <td class="p-2.5 text-center no-print">
+            <button onclick="deleteQuestion(${idx})" class="text-slate-400 hover:text-red-600 font-bold px-1" title="문항 삭제">✕</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 7. 편집, 추가, 삭제, 내보내기 액션
+    // =========================================================================
+    function getCurrentTopic() {
+      return topics.find(x => x.id === currentTopicId);
+    }
+
+    function updateCurrentMeta(field, value) {
+      const t = getCurrentTopic();
+      if (!t) return;
+      t[field] = value;
+      saveTopics();
+      if (field === 'status') renderSidebar();
+    }
+
+    function adjustHandwriting(delta) {
+      const t = getCurrentTopic();
+      if (!t) return;
+      t.handwritingCount = Math.max(0, (t.handwritingCount || 0) + delta);
+      document.getElementById('ws-handwriting-count').textContent = t.handwritingCount;
+      saveTopics();
+      renderSidebar();
+    }
+
+    function updateCurrentAnswer(val) {
+      const t = getCurrentTopic();
+      if (!t) return;
+      t.answer = val;
+      saveTopics();
+      document.getElementById('ws-answer-read').innerHTML = renderMarkdownToHtml(val);
+    }
+
+    function setEditorMode(mode) {
+      editorMode = mode;
+      const readEl = document.getElementById('ws-answer-read');
+      const editEl = document.getElementById('ws-answer-edit');
+      const btnRead = document.getElementById('btn-read-mode');
+      const btnEdit = document.getElementById('btn-edit-mode');
+
+      if (mode === 'read') {
+        readEl.classList.remove('hidden');
+        editEl.classList.add('hidden');
+        btnRead.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-navy text-white transition';
+        btnEdit.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      } else {
+        readEl.classList.add('hidden');
+        editEl.classList.remove('hidden');
+        btnEdit.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-navy text-white transition';
+        btnRead.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      }
+    }
+
+    function toggleGridSheetMode() {
+      isGridMode = !isGridMode;
+      const readEl = document.getElementById('ws-answer-read');
+      const btn = document.getElementById('btn-grid-toggle');
+      readEl.classList.toggle('exam-sheet-mode', isGridMode);
+      if (isGridMode) {
+        btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-600 text-white border border-amber-600 transition ml-1';
+        setEditorMode('read');
+      } else {
+        btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-300 transition ml-1';
+      }
+    }
+
+    function toggleAddQuestionForm() {
+      document.getElementById('add-question-form').classList.toggle('hidden');
+    }
+
+    function addQuestionToCurrent() {
+      const t = getCurrentTopic();
+      if (!t) return;
+      const session = document.getElementById('new-q-session').value.trim();
+      const period = document.getElementById('new-q-period').value.trim() || '-';
+      const type = document.getElementById('new-q-type').value;
+      const text = document.getElementById('new-q-text').value.trim();
+
+      if (!session || !text) {
+        showToast('회차와 기출문제 원문을 모두 입력하세요.', 'error');
+        return;
+      }
+
+      t.questions.unshift({ session, period, type, text });
+      if (!t.sessions.includes(session)) t.sessions.unshift(session);
+      t.freq = Math.max(t.freq, t.questions.length);
+      t.recent = t.sessions[0] || session;
+
+      saveTopics();
+      selectTopic(t.id);
+      document.getElementById('new-q-session').value = '';
+      document.getElementById('new-q-period').value = '';
+      document.getElementById('new-q-text').value = '';
+      toggleAddQuestionForm();
+      showToast('기출문항이 추가되었습니다.', 'success');
+    }
+
+    function deleteQuestion(idx) {
+      const t = getCurrentTopic();
+      if (!t) return;
+      t.questions.splice(idx, 1);
+      saveTopics();
+      renderQuestionsTable(t);
+      renderSidebar();
+      showToast('기출문항이 삭제되었습니다.', 'info');
+    }
+
+    function createNewTopic() {
+      const category = document.getElementById('nt-category').value.trim() || '기타';
+      const title = document.getElementById('nt-title').value.trim();
+      const standard = document.getElementById('nt-standard').value.trim();
+
+      if (!title) {
+        showToast('중분류 제목을 입력하세요.', 'error');
+        return;
+      }
+
+      const newObj = {
+        id: 'custom_' + Date.now(),
+        category,
+        title,
+        standard,
+        freq: 1,
+        sessions: [],
+        recent: '',
+        status: '미작성',
+        handwritingCount: 0,
+        related: [],
+        questions: [],
+        answer: '### 1. 개요\n- \n\n### 2. 원리 및 체계\n- \n\n### 3. 결론 및 제언\n- **"끝"**',
+        keywordsMemo: '',
+        personalMemo: '',
+        references: ''
+      };
+
+      topics.unshift(newObj);
+      saveTopics();
+      populateCategoryFilter();
+      closeModal('new-topic-modal');
+      document.getElementById('nt-title').value = '';
+      document.getElementById('nt-standard').value = '';
+      selectTopic(newObj.id);
+      showToast(`"${title}" 중분류 노트가 생성되었습니다.`, 'success');
+    }
+
+    // 옵시디언 .md 다운로드 & 클립보드 복사
+    function downloadCurrentMarkdown() {
+      const t = getCurrentTopic();
+      if (!t) return;
+      const md = generateObsidianMarkdown(t);
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${t.title.replace(/[\\/:*?"<>|]/g, '_')}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`"${t.title}.md" 파일이 다운로드되었습니다.`, 'success');
+    }
+
+    function copyCurrentMarkdown() {
+      const t = getCurrentTopic();
+      if (!t) return;
+      const md = generateObsidianMarkdown(t);
+      const ta = document.createElement('textarea');
+      ta.value = md;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('옵시디언 마크다운이 클립보드에 복사되었습니다.', 'success');
+      } catch (e) {
+        showToast('복사에 실패했습니다.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // JSON 백업 및 복원
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(topics, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `대기관리기술사_아카이브_백업_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('전체 아카이브가 JSON 파일로 백업되었습니다.', 'success');
+    }
+
+    async function importJsonBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data)) throw new Error('올바른 JSON 백업 파일이 아닙니다.');
+        topics = data;
+        saveTopics();
+        populateCategoryFilter();
+        selectTopic(topics[0]?.id);
+        showToast(`JSON 백업 복원 완료 (${topics.length}개 중분류)`, 'success');
+      } catch (e) {
+        showToast('JSON 복원 실패: ' + e.message, 'error');
+      }
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // 8. 모달 및 토스트 알림 유틸리티
+    // =========================================================================
+    function openSyncModal() {
+      const cfg = loadSyncConfig();
+      document.getElementById('gh-owner').value = cfg.owner;
+      document.getElementById('gh-repo').value = cfg.repo;
+      document.getElementById('gh-branch').value = cfg.branch;
+      document.getElementById('gh-path').value = cfg.path;
+      document.getElementById('gh-autosync').checked = cfg.autoSync;
+      document.getElementById('sync-progress-box').classList.add('hidden');
+      document.getElementById('sync-modal').classList.remove('hidden');
+    }
+
+    function saveSyncConfigAndSync() {
+      const cfg = {
+        owner: document.getElementById('gh-owner').value.trim(),
+        repo: document.getElementById('gh-repo').value.trim(),
+        branch: document.getElementById('gh-branch').value.trim() || 'main',
+        path: document.getElementById('gh-path').value.trim(),
+        autoSync: document.getElementById('gh-autosync').checked
+      };
+      saveSyncConfig(cfg);
+      syncFromGitHub(false);
+    }
+
+    function openNewTopicModal() {
+      document.getElementById('new-topic-modal').classList.remove('hidden');
+    }
+
+    function openGuideModal() {
+      document.getElementById('guide-modal').classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-red-600 text-white',
+        info: 'bg-navy text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold transition-all duration-300 pointer-events-auto ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // =========================================================================
+    // 9. 앱 초기화
+    // =========================================================================
+    window.onload = function() {
+      loadTopics();
+      populateCategoryFilter();
+      if (topics.length > 0) selectTopic(topics[0].id);
+
+      // 자동 동기화 설정이 켜져 있으면 페이지 로드 시 GitHub에서 자동 불러오기
+      const cfg = loadSyncConfig();
+      if (cfg.autoSync && cfg.owner && cfg.repo) {
+        syncFromGitHub(true);
+      }
+    };
+  </script>
+</body>
+</html>
